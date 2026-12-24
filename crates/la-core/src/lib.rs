@@ -452,8 +452,9 @@ impl Engine {
         let balance = self.patch.patch(g::TONE_BALANCE);
         let tone_gain = [((100.0 - balance) / 50.0).min(1.0), (balance / 50.0).min(1.0)];
         let (reverb, echo) = self.reverb_settings();
-        self.reverb.set_size(reverb.size, rate);
+        self.reverb.set_size(reverb.size, reverb.decay, rate);
         let digital = self.patch.patch(g::DIGITAL) >= 1.0;
+        let digital_coef = Digital::coef(rate);
         let pole = DcBlock::pole(rate);
         let chorus = [self.chorus_settings(0), self.chorus_settings(1)];
         for tone in 0..2 {
@@ -507,15 +508,19 @@ impl Engine {
             let to = gain;
             let from = self.gain;
             self.gain = if libm::fabsf(to - from) < 1.0e-6 { to } else { from + (to - from) * (n as f32 / (0.01 * rate)).min(1.0) };
+            for (chorus, (s, _)) in self.chorus.iter_mut().zip(&chorus) {
+                chorus.start(s, rate);
+            }
             for i in 0..n {
                 let (mut l, mut r) = (0.0, 0.0);
                 for tone in 0..2 {
                     let low = self.eq[tone][0].run(bus[tone][i]);
                     let x = self.eq[tone][1].run(low);
                     let (s, trem) = &chorus[tone];
-                    let (a, b) = self.chorus[tone].run(x, s, rate);
+                    let lfo = self.chorus[tone].lfo(s, rate);
+                    let (a, b) = self.chorus[tone].run(x, s, lfo, rate);
                     // A tremolo: the sides in opposite phase, at the chorus's rate.
-                    let phase = libm::sinf(core::f32::consts::TAU * self.chorus_phase(tone));
+                    let phase = lfo.0;
                     let (ta, tb) = (1.0 - trem * 0.5 * (1.0 + phase), 1.0 - trem * 0.5 * (1.0 - phase));
                     l += a * ta * tone_gain[tone];
                     r += b * tb * tone_gain[tone];
@@ -526,7 +531,7 @@ impl Engine {
                     None => self.reverb.run(l, r, &reverb, rate),
                 };
                 if digital {
-                    (l2, r2) = self.digital.run(l2, r2, rate);
+                    (l2, r2) = self.digital.run(l2, r2, digital_coef, rate);
                 }
                 l = l2 * self.gain;
                 r = r2 * self.gain;
@@ -534,11 +539,8 @@ impl Engine {
                 right[i] = r;
                 self.silent = if l.abs().max(r.abs()) > 1.0e-5 { 0 } else { self.silent.saturating_add(1) };
             }
+            self.dc.iter_mut().for_each(DcBlock::flush);
         }
-    }
-
-    fn chorus_phase(&self, tone: usize) -> f32 {
-        self.chorus[tone].phase()
     }
 
     /// Counts down the chases by `frames`, sounding those whose time has come and queueing the next of each.
