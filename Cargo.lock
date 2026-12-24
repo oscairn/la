@@ -35,7 +35,7 @@ dependencies = [
 
 [[package]]
 name = "oscairn-la"
-version = "0.1.2"
+version = "0.1.3"
 dependencies = [
  "oscairn-la-core",
  "oscairn-layout",
@@ -49,7 +49,7 @@ dependencies = [
 
 [[package]]
 name = "oscairn-la-core"
-version = "0.1.2"
+version = "0.1.3"
 dependencies = [
  "libm",
  "oscairn-sample-playback",
