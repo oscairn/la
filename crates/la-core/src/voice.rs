@@ -2,7 +2,7 @@
 //! One sounding tone: its two partials, the structure that joins them (with the ring modulator), and its pitch
 //! envelope.
 
-use crate::dsp::{env_time, ladder_g, Env, EnvShape, Ladder, Lfo, LfoWave, Osc};
+use crate::dsp::{env_time, ladder_g, DcBlock, Env, EnvShape, Ladder, Lfo, LfoWave, Osc};
 use crate::params::{p, t, Patch};
 use crate::pcm::{Bank, Play};
 use crate::{Note, CHUNK};
@@ -94,6 +94,7 @@ fn time_keyfollow(amount: f32, key: f32) -> f32 {
 struct Part {
     pcm: bool,
     osc: Osc,
+    dc: DcBlock,
     play: Play,
     ladder: Ladder,
     tvf: Env,
@@ -119,6 +120,7 @@ impl Part {
     const IDLE: Part = Part {
         pcm: false,
         osc: Osc { phase: 0.0 },
+        dc: DcBlock { x: 0.0, y: 0.0 },
         play: Play::IDLE,
         ladder: Ladder { s: [0.0; 4] },
         tvf: Env::IDLE,
@@ -284,6 +286,7 @@ impl Voice {
             *part = Part {
                 pcm: is_pcm,
                 osc: Osc { phase: 0.0 },
+                dc: DcBlock::default(),
                 play: Play::IDLE,
                 ladder: Ladder::default(),
                 tvf: Env::IDLE,
@@ -394,8 +397,9 @@ impl Voice {
                 let feedback = 3.9 * v(p::RESONANCE) / 30.0;
                 // The feedback takes level away from the pass band; this gives some of it back.
                 let makeup = 1.0 + 0.5 * feedback;
+                let pole = DcBlock::pole(rate);
                 for (i, x) in buf[..n].iter_mut().enumerate() {
-                    let y = part.ladder.run(part.osc.next(saw, dt, width), g, feedback);
+                    let y = part.ladder.run(part.dc.run(part.osc.next(saw, dt, width), pole), g, feedback);
                     *x = y * makeup * (from + step * i as f32);
                 }
             }

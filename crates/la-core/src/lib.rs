@@ -19,7 +19,7 @@ pub mod syx;
 mod voice;
 
 use alloc::boxed::Box;
-use dsp::{Biquad, Chorus, ChorusSettings, Digital, Lfo, Reverb, ReverbSettings};
+use dsp::{Biquad, Chorus, ChorusSettings, DcBlock, Digital, Lfo, Reverb, ReverbSettings};
 use params::{g, t};
 pub use params::{Patch, Section, Spec};
 pub use pcm::{Bank, Region, Wave};
@@ -86,6 +86,8 @@ pub struct Engine {
     voice_limit: usize,
     eq: [[Biquad; 2]; 2],
     chorus: [Chorus; 2],
+    /// Before the reverb: the ring modulator and the PCM waves can carry an offset too.
+    dc: [DcBlock; 2],
     reverb: Reverb,
     digital: Digital,
     /// The output gain, followed per chunk so a change does not click.
@@ -151,6 +153,7 @@ impl Engine {
             voice_limit: 0,
             eq: [[Biquad::default(); 2]; 2],
             chorus: [Chorus::new(rate), Chorus::new(rate)],
+            dc: [DcBlock::default(); 2],
             reverb: Reverb::new(rate),
             digital: Digital::default(),
             gain: 0.0,
@@ -167,6 +170,7 @@ impl Engine {
         (self.bend, self.lever, self.aftertouch, self.pedal) = (0.0, 0.0, 0.0, false);
         self.eq = [[Biquad::default(); 2]; 2];
         self.chorus.iter_mut().for_each(Chorus::clear);
+        self.dc = [DcBlock::default(); 2];
         self.reverb.clear();
         self.digital = Digital::default();
         self.silent = u32::MAX;
@@ -450,6 +454,7 @@ impl Engine {
         let (reverb, echo) = self.reverb_settings();
         self.reverb.set_size(reverb.size, rate);
         let digital = self.patch.patch(g::DIGITAL) >= 1.0;
+        let pole = DcBlock::pole(rate);
         let chorus = [self.chorus_settings(0), self.chorus_settings(1)];
         for tone in 0..2 {
             let v = |i| self.patch.tone(tone, i);
@@ -515,6 +520,7 @@ impl Engine {
                     l += a * ta * tone_gain[tone];
                     r += b * tb * tone_gain[tone];
                 }
+                (l, r) = (self.dc[0].run(l, pole), self.dc[1].run(r, pole));
                 let (mut l2, mut r2) = match echo {
                     Some((left_ms, right_ms, feedback)) => self.reverb.echo(l, r, left_ms, right_ms, feedback, reverb.balance, rate),
                     None => self.reverb.run(l, r, &reverb, rate),
@@ -662,5 +668,34 @@ mod tests {
         assert!(!e.is_changing() && e.retired().is_none() && e.installed.is_some());
         e.set_bank(None);
         assert!(e.retired().is_some());
+    }
+
+    /// A patch of two narrowed squares, one swept by an LFO, through the large hall at full wet: the output is
+    /// centred, where the combs used to gain the squares' offset several times.
+    fn pwm_squares_through_the_reverb() -> Patch {
+        let mut p = Patch::default();
+        for k in 0..2 {
+            let at = Section::Partial(0, k).start();
+            p.values[at + params::p::WAVEFORM] = 0.0;
+            p.values[at + params::p::PULSE_WIDTH] = 80.0;
+        }
+        p.values[Section::Partial(0, 1).start() + params::p::PW_LFO_DEPTH] = 100.0;
+        p.values[Section::Patch.start() + g::REVERB_TYPE] = 2.0;
+        p.values[Section::Patch.start() + g::REVERB_BALANCE] = 100.0;
+        p
+    }
+
+    #[test]
+    fn a_narrowed_square_through_the_reverb_has_no_offset() {
+        let mut e = Engine::new(48_000.0);
+        e.set(&pwm_squares_through_the_reverb());
+        e.note_on(note(48), 0.8, |_| {});
+        let (l, r) = play(&mut e, 4 * 48_000);
+        for side in [&l, &r] {
+            let tail = &side[48_000..];
+            let mean = tail.iter().sum::<f32>() / tail.len() as f32;
+            assert!(rms(tail) > 0.01, "it sounds");
+            assert!(mean.abs() < 0.002, "offset {mean} of rms {}", rms(tail));
+        }
     }
 }

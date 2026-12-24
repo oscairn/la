@@ -192,6 +192,28 @@ impl Osc {
     }
 }
 
+/// A one-pole high-pass near 10 Hz that takes out the offset a narrowed square has (its mean is `2 * width - 1`),
+/// so the TVF and the reverb, whose combs gain several times at 0 Hz, are fed a centred wave.
+#[derive(Clone, Copy, Default)]
+pub struct DcBlock {
+    pub(crate) x: f32,
+    pub(crate) y: f32,
+}
+
+impl DcBlock {
+    /// The pole for `rate`: give it to [`DcBlock::run`].
+    pub fn pole(rate: f32) -> f32 {
+        1.0 - TAU * 10.0 / rate
+    }
+
+    pub fn run(&mut self, x: f32, pole: f32) -> f32 {
+        let y = x - self.x + pole * self.y;
+        self.x = x;
+        self.y = if libm::fabsf(y) < TINY { 0.0 } else { y };
+        y
+    }
+}
+
 /// A four-pole low-pass of four one-pole stages in a loop, solved without a delay in the loop (the TVF). `k` is the
 /// feedback, 0 to just under 4, where it rings by itself.
 #[derive(Clone, Copy, Default)]

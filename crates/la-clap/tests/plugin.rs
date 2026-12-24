@@ -597,6 +597,32 @@ fn a_bank_changed_while_a_note_sounds_never_allocates_on_the_audio_thread() {
     assert!(during > 0);
 }
 
+/// Two squares narrowed to 80, one swept by LFO 1, through the large hall at full wet.
+fn pwm_squares_through_the_reverb() -> Vec<Send> {
+    let mut events = Vec::new();
+    for k in 0..2 {
+        events.extend([set(Section::Partial(0, k), p::WAVEFORM, 0.0), set(Section::Partial(0, k), p::PULSE_WIDTH, 80.0)]);
+    }
+    events.extend([
+        set(Section::Partial(0, 1), p::PW_LFO_DEPTH, 100.0),
+        set(Section::Patch, g::REVERB_TYPE, 2.0),
+        set(Section::Patch, g::REVERB_BALANCE, 100.0),
+    ]);
+    events
+}
+
+#[test]
+fn a_pulse_width_modulated_square_through_the_reverb_stays_centred() {
+    let mut h = harness();
+    let mut events = pwm_squares_through_the_reverb();
+    events.push(note());
+    let x = play(&mut h, &events, 4 * 375);
+    let tail = &x[48_000..];
+    let mean = tail.iter().sum::<f32>() / tail.len() as f32;
+    assert!(loud(tail));
+    assert!(mean.abs() < 0.005, "offset {mean}");
+}
+
 // ---- the files beside the build
 
 fn read(path: &str) -> String {
