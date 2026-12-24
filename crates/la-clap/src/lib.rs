@@ -191,11 +191,9 @@ impl Plugin for La {
         Ok(())
     }
     fn memory(&self, rate: f64, _max_frames: u32) -> Option<Memory> {
-        // The engine's delay lines grow with the rate: a second and a little of audio in all.
-        let lines = (1.2 * rate) as u64 * 4;
         Some(Memory {
             shared_bytes: 0,
-            context_bytes: std::mem::size_of::<Engine>() as u64 + lines + built_in_bytes(),
+            context_bytes: std::mem::size_of::<Engine>() as u64 + Engine::delay_bytes(rate as f32) + built_in_bytes(),
             asset_bytes: self.shared.sample_bytes(),
         })
     }

@@ -31,6 +31,8 @@ pub const MAX_POLYPHONY: usize = 32;
 const VOICES: usize = MAX_POLYPHONY + 16;
 /// The engine works in runs of at most this many frames: the rate of its envelopes and LFOs.
 pub(crate) const CHUNK: usize = 16;
+/// Room for the keys held: every key of a channel.
+const KEYS: usize = 128;
 /// Chase soundings waiting for their time.
 const CHASES: usize = 32;
 
@@ -75,8 +77,8 @@ pub struct Engine {
     voices: [Voice; VOICES],
     chases: [Option<Chase>; CHASES],
     lfos: [[Lfo; 3]; 2],
-    /// Keys held, for LFO1's "On" sync: it starts again at a note when none is held.
-    keys_down: u32,
+    /// The notes whose keys are held, sounding or not, for the LFOs' "On" sync: they start again at a note when none is.
+    keys_down: [Option<Note>; KEYS],
     /// The last key each tone played, for portamento.
     last_key: [Option<f32>; 2],
     bend: f32,
@@ -144,7 +146,7 @@ impl Engine {
             voices: [Voice::FREE; VOICES],
             chases: [None; CHASES],
             lfos: [[Lfo::new(11), Lfo::new(12), Lfo::new(13)], [Lfo::new(21), Lfo::new(22), Lfo::new(23)]],
-            keys_down: 0,
+            keys_down: [None; KEYS],
             last_key: [None; 2],
             bend: 0.0,
             lever: 0.0,
@@ -161,11 +163,17 @@ impl Engine {
         }
     }
 
+    /// The bytes an engine's delay lines take at `rate`, beside the engine's own size.
+    pub fn delay_bytes(rate: f32) -> u64 {
+        let samples = 2 * Chorus::samples(rate) + Reverb::samples(rate);
+        samples as u64 * size_of::<f32>() as u64
+    }
+
     /// Ends every note at once and clears the effects. The patch and the bank stay.
     pub fn reset(&mut self) {
         self.voices = [Voice::FREE; VOICES];
         self.chases = [None; CHASES];
-        self.keys_down = 0;
+        self.keys_down = [None; KEYS];
         self.last_key = [None; 2];
         (self.bend, self.lever, self.aftertouch, self.pedal) = (0.0, 0.0, 0.0, false);
         self.eq = [[Biquad::default(); 2]; 2];
@@ -237,7 +245,7 @@ impl Engine {
     pub fn note_on(&mut self, note: Note, velocity: f32, mut ended: impl FnMut(Note)) {
         let key = note.key.clamp(0, 127);
         let vel = velocity.clamp(0.0, 1.0);
-        if self.keys_down == 0 {
+        if self.keys_down.iter().all(Option::is_none) {
             // An LFO synced "On" starts again at the first key down.
             for (tone, lfos) in self.lfos.iter_mut().enumerate() {
                 for (k, lfo) in lfos.iter_mut().enumerate() {
@@ -247,7 +255,9 @@ impl Engine {
                 }
             }
         }
-        self.keys_down += 1;
+        if let Some(slot) = self.keys_down.iter_mut().find(|k| k.is_none()) {
+            *slot = Some(note);
+        }
         let (tones, dual) = self.tones(key);
         let chase = dual && self.patch.patch(g::CHASE) >= 1.0;
         for (tone, solo) in tones.into_iter().enumerate() {
@@ -340,13 +350,21 @@ impl Engine {
         self.pedal && (mode == 2 || mode == tone)
     }
 
+    /// Forgets the held keys `note` names, whether or not a voice still plays them (solo and a full polyphony fade them).
+    fn key_up(&mut self, note: &Note) {
+        for k in &mut self.keys_down {
+            if k.is_some_and(|k| k.matches(note)) {
+                *k = None;
+            }
+        }
+    }
+
     pub fn note_off(&mut self, note: Note) {
         let rate = self.rate;
-        let mut up = false;
+        self.key_up(&note);
         for i in 0..VOICES {
             let v = &self.voices[i];
             if v.state == State::Sounding && v.held && v.note.matches(&note) {
-                up = true;
                 if self.holds(v.tone) {
                     let v = &mut self.voices[i];
                     v.held = false;
@@ -362,13 +380,11 @@ impl Engine {
                 *c = None;
             }
         }
-        if up {
-            self.keys_down = self.keys_down.saturating_sub(1);
-        }
     }
 
     /// Ends a note in a few milliseconds.
     pub fn choke(&mut self, note: Note) {
+        self.key_up(&note);
         for v in self.voices.iter_mut().filter(|v| v.note.matches(&note)) {
             v.fade_out(self.rate);
         }
@@ -643,6 +659,49 @@ mod tests {
             play(&mut e, 9600).0
         };
         assert_ne!(sound(0.0), sound(1.0));
+    }
+
+    #[test]
+    fn an_lfo_synced_on_starts_again_once_every_key_is_up() {
+        let phase = |e: &Engine| e.lfos[params::UPPER][0].phase;
+        // Whole and solo; the solo's first key fades while it is held. Then a polyphony of one, and a choked note.
+        for (mode, polyphony, choke) in [(0.0, 32.0, false), (4.0, 32.0, false), (0.0, 1.0, false), (4.0, 32.0, true)] {
+            let mut e = Engine::new(48_000.0);
+            let mut p = Patch::default();
+            p.values[g::KEY_MODE] = mode;
+            p.values[g::POLYPHONY] = polyphony;
+            p.values[Section::Tone(params::UPPER).start() + t::LFO1_SYNC] = 1.0;
+            e.set(&p);
+            e.note_on(note(60), 0.8, |_| {});
+            play(&mut e, 4800);
+            let running = phase(&e);
+            assert!(running > 0.0);
+            e.note_on(note(64), 0.8, |_| {});
+            assert_eq!(phase(&e), running, "mode {mode}: a second key leaves it running");
+            play(&mut e, 4800);
+            if choke {
+                e.choke(note(60));
+            } else {
+                e.note_off(note(60));
+            }
+            let running = phase(&e);
+            e.note_on(note(67), 0.8, |_| {});
+            assert_eq!(phase(&e), running, "mode {mode}: one key is still down");
+            e.note_off(note(64));
+            e.note_off(note(67));
+            e.note_on(note(60), 0.8, |_| {});
+            assert_eq!(phase(&e), 0.0, "mode {mode}, polyphony {polyphony}: it starts again");
+        }
+    }
+
+    #[test]
+    fn delay_bytes_is_what_the_delay_lines_take() {
+        for rate in [44_100.0, 48_000.0, 96_000.0, 192_000.0] {
+            let e = Engine::new(rate);
+            let r = &e.reverb;
+            let lines = e.chorus.iter().map(|c| &c.line).chain(r.combs.iter().flatten()).chain(r.passes.iter().flatten()).chain([&r.pre]).chain(&r.echo);
+            assert_eq!(Engine::delay_bytes(rate), lines.map(|l| 4 * l.len() as u64).sum::<u64>(), "{rate} Hz");
+        }
     }
 
     #[test]

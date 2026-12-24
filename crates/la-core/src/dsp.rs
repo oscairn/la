@@ -98,7 +98,7 @@ pub enum LfoWave {
 /// A tone's LFO: its phase, the fade-in after its delay and the random wave's held value.
 #[derive(Clone, Copy)]
 pub struct Lfo {
-    phase: f32,
+    pub(crate) phase: f32,
     held: f32,
     /// Seconds since the LFO started.
     age: f32,
@@ -396,6 +396,11 @@ pub struct Delay {
 }
 
 impl Delay {
+    #[cfg(test)]
+    pub fn len(&self) -> usize {
+        self.buf.len()
+    }
+
     pub fn new(len: usize) -> Delay {
         Delay { buf: vec![0.0; len.max(4)], at: 0 }
     }
@@ -429,7 +434,7 @@ impl Delay {
 
 /// The tone's chorus: one mono input, two modulated taps in quadrature for the sides. `feedback` makes it a flanger.
 pub struct Chorus {
-    line: Delay,
+    pub(crate) line: Delay,
     phase: f32,
     /// The sine and cosine of the phase, and of a sample's step of it.
     lfo: (f32, f32),
@@ -449,7 +454,12 @@ pub struct ChorusSettings {
 
 impl Chorus {
     pub fn new(rate: f32) -> Chorus {
-        Chorus { line: Delay::new((0.05 * rate) as usize + 4), phase: 0.0, lfo: (0.0, 1.0), turn: (0.0, 1.0) }
+        Chorus { line: Delay::new(Chorus::samples(rate)), phase: 0.0, lfo: (0.0, 1.0), turn: (0.0, 1.0) }
+    }
+
+    /// The length of its delay line.
+    pub fn samples(rate: f32) -> usize {
+        (0.05 * rate) as usize + 4
     }
 
     pub fn clear(&mut self) {
@@ -489,11 +499,11 @@ impl Chorus {
 /// The patch's reverb: four combs and two all-passes on each side (Schroeder and Moorer's plan), its room set by
 /// `size` (0.3 to 1.2 of the base lengths), `decay` (seconds to -60 dB) and `damp` (0 bright to 1 dark).
 pub struct Reverb {
-    combs: [[Delay; 4]; 2],
+    pub(crate) combs: [[Delay; 4]; 2],
     lows: [[f32; 4]; 2],
-    passes: [[Delay; 2]; 2],
-    pre: Delay,
-    echo: [Delay; 2],
+    pub(crate) passes: [[Delay; 2]; 2],
+    pub(crate) pre: Delay,
+    pub(crate) echo: [Delay; 2],
     lengths: [[usize; 4]; 2],
     /// Each comb's feedback for the decay last set.
     gains: [[f32; 4]; 2],
@@ -516,15 +526,28 @@ const PASSES: [f32; 2] = [5.0, 1.7];
 const SPREAD: f32 = 1.037;
 
 impl Reverb {
-    pub fn new(rate: f32) -> Reverb {
+    /// The lengths of a side's combs and all-passes, of the pre-delay and of a side's echo.
+    fn lines(rate: f32) -> ([usize; 4], [usize; 2], usize, usize) {
         let ms = rate * 0.001;
         let max = 1.2 * SPREAD * ms;
+        (COMBS.map(|c| (c * max) as usize + 4), PASSES.map(|p| (p * SPREAD * ms) as usize + 4), (0.1 * rate) as usize + 4, (0.4 * rate) as usize + 4)
+    }
+
+    /// The length of its delay lines together.
+    pub fn samples(rate: f32) -> usize {
+        let (combs, passes, pre, echo) = Reverb::lines(rate);
+        2 * (combs.iter().sum::<usize>() + passes.iter().sum::<usize>() + echo) + pre
+    }
+
+    pub fn new(rate: f32) -> Reverb {
+        let ms = rate * 0.001;
+        let (combs, passes, pre, echo) = Reverb::lines(rate);
         Reverb {
-            combs: core::array::from_fn(|_| core::array::from_fn(|i| Delay::new((COMBS[i] * max) as usize + 4))),
+            combs: core::array::from_fn(|_| combs.map(Delay::new)),
             lows: [[0.0; 4]; 2],
-            passes: core::array::from_fn(|_| core::array::from_fn(|i| Delay::new((PASSES[i] * SPREAD * ms) as usize + 4))),
-            pre: Delay::new((0.1 * rate) as usize + 4),
-            echo: [Delay::new((0.4 * rate) as usize + 4), Delay::new((0.4 * rate) as usize + 4)],
+            passes: core::array::from_fn(|_| passes.map(Delay::new)),
+            pre: Delay::new(pre),
+            echo: [Delay::new(echo), Delay::new(echo)],
             lengths: [[1; 4]; 2],
             gains: [[0.0; 4]; 2],
             pass_lengths: core::array::from_fn(|side| core::array::from_fn(|i| (PASSES[i] * ms * if side == 1 { SPREAD } else { 1.0 }) as usize)),
