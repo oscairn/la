@@ -608,7 +608,8 @@ fn generated(path: &str, text: &str) {
     if std::env::var_os("LA_BLESS").is_some() {
         std::fs::write(Path::new(ROOT).join(path), text).unwrap();
     }
-    assert!(read(path) == text, "{path} is not what the parameter table makes: run LA_BLESS=1 cargo test");
+    // A Windows checkout may end its lines with CR LF.
+    assert!(read(path).replace("\r\n", "\n") == text, "{path} is not what the parameter table makes: run LA_BLESS=1 cargo test");
 }
 
 /// The pages of a section, its values split by block: each page's title, id and the values' places in its table.
