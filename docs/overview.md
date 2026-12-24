@@ -1,6 +1,6 @@
 # Oscairn LA
 
-> **Status: in development.** Every structure, key mode and effect is in. Nothing is released yet. It has not been
+> **Status: in development.** Every structure, key mode and effect is in. It has not been
 > measured on the FANTOM or compared by ear with a D-50.
 
 Oscairn LA (`org.oscairn.la`) is a Linear Arithmetic synthesizer for Oscairn, in the plan of Roland's D-50: short PCM

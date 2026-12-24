@@ -623,6 +623,52 @@ fn a_pulse_width_modulated_square_through_the_reverb_stays_centred() {
     assert!(mean.abs() < 0.005, "offset {mean}");
 }
 
+/// Every state under `tests/states/<version>/` (each written by that version) opens, saves the same bytes again
+/// and sounds. The packages repository's `state-check` plays the same files with the published builds.
+#[test]
+fn the_saved_states_of_every_release_open_and_sound() {
+    let mut count = 0;
+    for version in std::fs::read_dir(Path::new(ROOT).join("tests/states")).unwrap() {
+        let version = version.unwrap().path();
+        if !version.is_dir() {
+            continue;
+        }
+        for file in std::fs::read_dir(&version).unwrap() {
+            let file = file.unwrap().path();
+            if file.extension().is_none_or(|e| e != "state") {
+                continue;
+            }
+            let bytes = std::fs::read(&file).unwrap();
+            let mut h = harness();
+            assert!(h.load(&bytes), "{}", file.display());
+            assert_eq!(h.save().unwrap(), bytes, "{}", file.display());
+            let x = play(&mut h, &[note()], 40);
+            assert!(x.iter().all(|x| x.is_finite()) && loud(&x), "{}", file.display());
+            count += 1;
+        }
+    }
+    assert!(count >= 3, "{count} states");
+}
+
+/// Writes a release's states: run it on the release's own tag, then `cargo test -p oscairn-la --test plugin
+/// write_the_states -- --ignored`.
+#[test]
+#[ignore = "writes tests/states/<version>/"]
+fn write_the_states() {
+    let out = Path::new(ROOT).join("tests/states").join(env!("CARGO_PKG_VERSION"));
+    std::fs::create_dir_all(&out).unwrap();
+    let cases: [(&str, Vec<Send>); 3] = [
+        ("default.state", vec![]),
+        ("pwm-squares-hall.state", pwm_squares_through_the_reverb()),
+        ("pcm-ring-flanger.state", vec![structure(3.0), set(Section::Tone(0), t::CHORUS_TYPE, 2.0), param(g::KEY_MODE as u32 + 1, 1.0)]),
+    ];
+    for (name, events) in cases {
+        let mut h = harness();
+        play(&mut h, &events, 1);
+        std::fs::write(out.join(name), h.save().unwrap()).unwrap();
+    }
+}
+
 // ---- the files beside the build
 
 fn read(path: &str) -> String {
