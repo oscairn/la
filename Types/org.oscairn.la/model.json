@@ -1,0 +1,16 @@
+{
+  "format": "oscairn.type",
+  "version": 1,
+  "id": "org.oscairn.la.model",
+  "name": "LA PCM Bank",
+  "plural": "LA PCM Banks",
+  "recognize": {
+    "folder": ".ola-model",
+    "document": "model.json",
+    "format": "org.oscairn.la.model"
+  },
+  "storage": "managed",
+  "folder": "Items/org.oscairn.la.model",
+  "identity": "id",
+  "fields": []
+}

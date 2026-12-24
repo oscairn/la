@@ -1,0 +1,4276 @@
+{
+  "format": "oscairn.layout",
+  "pages": [
+    {
+      "elements": [
+        {
+          "element": "item-picker",
+          "id": "model",
+          "label": "PCM Bank",
+          "maxVersion": 1,
+          "none": "Oscairn",
+          "place": {
+            "h": 2,
+            "w": 4,
+            "x": 0,
+            "y": 0
+          },
+          "type": "org.oscairn.la.model"
+        },
+        {
+          "element": "list",
+          "label": "Key Mode",
+          "parameter": {
+            "id": 1
+          },
+          "place": {
+            "h": 2,
+            "w": 2,
+            "x": 4,
+            "y": 0
+          }
+        },
+        {
+          "element": "list",
+          "label": "Split Point",
+          "parameter": {
+            "id": 2
+          },
+          "place": {
+            "h": 2,
+            "w": 2,
+            "x": 6,
+            "y": 0
+          }
+        },
+        {
+          "element": "list",
+          "label": "Portamento Mode",
+          "parameter": {
+            "id": 3
+          },
+          "place": {
+            "h": 2,
+            "w": 2,
+            "x": 8,
+            "y": 0
+          }
+        },
+        {
+          "element": "list",
+          "label": "Hold Mode",
+          "parameter": {
+            "id": 4
+          },
+          "place": {
+            "h": 2,
+            "w": 2,
+            "x": 10,
+            "y": 0
+          }
+        },
+        {
+          "element": "knob",
+          "label": "Upper Key Shift",
+          "parameter": {
+            "id": 5
+          },
+          "place": {
+            "h": 2,
+            "w": 2,
+            "x": 12,
+            "y": 0
+          }
+        },
+        {
+          "element": "knob",
+          "label": "Lower Key Shift",
+          "parameter": {
+            "id": 6
+          },
+          "place": {
+            "h": 2,
+            "w": 2,
+            "x": 14,
+            "y": 0
+          }
+        },
+        {
+          "element": "knob",
+          "label": "Upper Fine Tune",
+          "parameter": {
+            "id": 7
+          },
+          "place": {
+            "h": 2,
+            "w": 2,
+            "x": 0,
+            "y": 2
+          }
+        },
+        {
+          "element": "knob",
+          "label": "Lower Fine Tune",
+          "parameter": {
+            "id": 8
+          },
+          "place": {
+            "h": 2,
+            "w": 2,
+            "x": 2,
+            "y": 2
+          }
+        },
+        {
+          "element": "knob",
+          "label": "Bender Range",
+          "parameter": {
+            "id": 9
+          },
+          "place": {
+            "h": 2,
+            "w": 2,
+            "x": 4,
+            "y": 2
+          }
+        },
+        {
+          "element": "knob",
+          "label": "Aftertouch Bend",
+          "parameter": {
+            "id": 10
+          },
+          "place": {
+            "h": 2,
+            "w": 2,
+            "x": 6,
+            "y": 2
+          }
+        },
+        {
+          "element": "knob",
+          "label": "Portamento Time",
+          "parameter": {
+            "id": 11
+          },
+          "place": {
+            "h": 2,
+            "w": 2,
+            "x": 8,
+            "y": 2
+          }
+        },
+        {
+          "element": "list",
+          "label": "Reverb Type",
+          "parameter": {
+            "id": 12
+          },
+          "place": {
+            "h": 2,
+            "w": 2,
+            "x": 10,
+            "y": 2
+          }
+        },
+        {
+          "element": "knob",
+          "label": "Reverb Balance",
+          "parameter": {
+            "id": 13
+          },
+          "place": {
+            "h": 2,
+            "w": 2,
+            "x": 12,
+            "y": 2
+          }
+        },
+        {
+          "element": "knob",
+          "label": "Total Volume",
+          "parameter": {
+            "id": 14
+          },
+          "place": {
+            "h": 2,
+            "w": 2,
+            "x": 14,
+            "y": 2
+          }
+        },
+        {
+          "element": "knob",
+          "label": "Tone Balance",
+          "parameter": {
+            "id": 15
+          },
+          "place": {
+            "h": 2,
+            "w": 2,
+            "x": 0,
+            "y": 4
+          }
+        },
+        {
+          "element": "list",
+          "label": "Chase Mode",
+          "parameter": {
+            "id": 16
+          },
+          "place": {
+            "h": 2,
+            "w": 2,
+            "x": 2,
+            "y": 4
+          }
+        },
+        {
+          "element": "knob",
+          "label": "Chase Level",
+          "parameter": {
+            "id": 17
+          },
+          "place": {
+            "h": 2,
+            "w": 2,
+            "x": 4,
+            "y": 4
+          }
+        },
+        {
+          "element": "knob",
+          "label": "Chase Time",
+          "parameter": {
+            "id": 18
+          },
+          "place": {
+            "h": 2,
+            "w": 2,
+            "x": 6,
+            "y": 4
+          }
+        },
+        {
+          "element": "list",
+          "label": "Chase",
+          "parameter": {
+            "id": 19
+          },
+          "place": {
+            "h": 2,
+            "w": 2,
+            "x": 8,
+            "y": 4
+          }
+        },
+        {
+          "element": "list",
+          "label": "Portamento",
+          "parameter": {
+            "id": 20
+          },
+          "place": {
+            "h": 2,
+            "w": 2,
+            "x": 10,
+            "y": 4
+          }
+        },
+        {
+          "element": "knob",
+          "label": "Level",
+          "parameter": {
+            "id": 21
+          },
+          "place": {
+            "h": 2,
+            "w": 2,
+            "x": 12,
+            "y": 4
+          }
+        },
+        {
+          "element": "knob",
+          "label": "Polyphony",
+          "parameter": {
+            "id": 22
+          },
+          "place": {
+            "h": 2,
+            "w": 2,
+            "x": 14,
+            "y": 4
+          }
+        },
+        {
+          "element": "list",
+          "label": "32 kHz Character",
+          "parameter": {
+            "id": 23
+          },
+          "place": {
+            "h": 2,
+            "w": 2,
+            "x": 0,
+            "y": 6
+          }
+        }
+      ],
+      "id": "patch",
+      "title": "Patch"
+    },
+    {
+      "id": "upper",
+      "pages": [
+        {
+          "id": "upper-common",
+          "pages": [
+            {
+              "elements": [
+                {
+                  "element": "list",
+                  "label": "Structure",
+                  "parameter": {
+                    "id": 101
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 0,
+                    "y": 0
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "P-ENV Velocity",
+                  "parameter": {
+                    "id": 102
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 2,
+                    "y": 0
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "P-ENV Time Keyfollow",
+                  "parameter": {
+                    "id": 103
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 4,
+                    "y": 0
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "P-ENV T1",
+                  "parameter": {
+                    "id": 104
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 6,
+                    "y": 0
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "P-ENV T2",
+                  "parameter": {
+                    "id": 105
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 8,
+                    "y": 0
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "P-ENV T3",
+                  "parameter": {
+                    "id": 106
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 10,
+                    "y": 0
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "P-ENV T4",
+                  "parameter": {
+                    "id": 107
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 12,
+                    "y": 0
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "P-ENV L0",
+                  "parameter": {
+                    "id": 108
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 14,
+                    "y": 0
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "P-ENV L1",
+                  "parameter": {
+                    "id": 109
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 0,
+                    "y": 2
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "P-ENV L2",
+                  "parameter": {
+                    "id": 110
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "P-ENV Sustain",
+                  "parameter": {
+                    "id": 111
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 4,
+                    "y": 2
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "P-ENV End",
+                  "parameter": {
+                    "id": 112
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 6,
+                    "y": 2
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "Pitch LFO Depth",
+                  "parameter": {
+                    "id": 113
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 8,
+                    "y": 2
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "Pitch Lever Depth",
+                  "parameter": {
+                    "id": 114
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 10,
+                    "y": 2
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "Pitch Aftertouch Depth",
+                  "parameter": {
+                    "id": 115
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 12,
+                    "y": 2
+                  }
+                },
+                {
+                  "element": "list",
+                  "label": "LFO1 Waveform",
+                  "parameter": {
+                    "id": 116
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 14,
+                    "y": 2
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "LFO1 Rate",
+                  "parameter": {
+                    "id": 117
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 0,
+                    "y": 4
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "LFO1 Delay",
+                  "parameter": {
+                    "id": 118
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 2,
+                    "y": 4
+                  }
+                },
+                {
+                  "element": "list",
+                  "label": "LFO1 Sync",
+                  "parameter": {
+                    "id": 119
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 4,
+                    "y": 4
+                  }
+                },
+                {
+                  "element": "list",
+                  "label": "LFO2 Waveform",
+                  "parameter": {
+                    "id": 120
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 6,
+                    "y": 4
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "LFO2 Rate",
+                  "parameter": {
+                    "id": 121
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 8,
+                    "y": 4
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "LFO2 Delay",
+                  "parameter": {
+                    "id": 122
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 10,
+                    "y": 4
+                  }
+                },
+                {
+                  "element": "list",
+                  "label": "LFO2 Sync",
+                  "parameter": {
+                    "id": 123
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 12,
+                    "y": 4
+                  }
+                },
+                {
+                  "element": "list",
+                  "label": "LFO3 Waveform",
+                  "parameter": {
+                    "id": 124
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 14,
+                    "y": 4
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "LFO3 Rate",
+                  "parameter": {
+                    "id": 125
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 0,
+                    "y": 6
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "LFO3 Delay",
+                  "parameter": {
+                    "id": 126
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 2,
+                    "y": 6
+                  }
+                },
+                {
+                  "element": "list",
+                  "label": "LFO3 Sync",
+                  "parameter": {
+                    "id": 127
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 4,
+                    "y": 6
+                  }
+                }
+              ],
+              "id": "upper-common-pitch",
+              "title": "Pitch & LFO"
+            },
+            {
+              "elements": [
+                {
+                  "element": "list",
+                  "label": "Low EQ Frequency",
+                  "parameter": {
+                    "id": 128
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 0,
+                    "y": 0
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "Low EQ Gain",
+                  "parameter": {
+                    "id": 129
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 2,
+                    "y": 0
+                  }
+                },
+                {
+                  "element": "list",
+                  "label": "High EQ Frequency",
+                  "parameter": {
+                    "id": 130
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 4,
+                    "y": 0
+                  }
+                },
+                {
+                  "element": "list",
+                  "label": "High EQ Q",
+                  "parameter": {
+                    "id": 131
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 6,
+                    "y": 0
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "High EQ Gain",
+                  "parameter": {
+                    "id": 132
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 8,
+                    "y": 0
+                  }
+                },
+                {
+                  "element": "list",
+                  "label": "Chorus Type",
+                  "parameter": {
+                    "id": 133
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 10,
+                    "y": 0
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "Chorus Rate",
+                  "parameter": {
+                    "id": 134
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 12,
+                    "y": 0
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "Chorus Depth",
+                  "parameter": {
+                    "id": 135
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 14,
+                    "y": 0
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "Chorus Balance",
+                  "parameter": {
+                    "id": 136
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 0,
+                    "y": 2
+                  }
+                },
+                {
+                  "element": "list",
+                  "label": "Partial Mute",
+                  "parameter": {
+                    "id": 137
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "Partial Balance",
+                  "parameter": {
+                    "id": 138
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 4,
+                    "y": 2
+                  }
+                }
+              ],
+              "id": "upper-common-eq,",
+              "title": "EQ, Chorus & Mix"
+            }
+          ],
+          "title": "Common"
+        },
+        {
+          "id": "upper-p1",
+          "pages": [
+            {
+              "elements": [
+                {
+                  "element": "list",
+                  "label": "WG Pitch Coarse",
+                  "parameter": {
+                    "id": 301
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 0,
+                    "y": 0
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "WG Pitch Fine",
+                  "parameter": {
+                    "id": 302
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 2,
+                    "y": 0
+                  }
+                },
+                {
+                  "element": "list",
+                  "label": "WG Pitch Keyfollow",
+                  "parameter": {
+                    "id": 303
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 4,
+                    "y": 0
+                  }
+                },
+                {
+                  "element": "list",
+                  "label": "WG LFO Mode",
+                  "parameter": {
+                    "id": 304
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 6,
+                    "y": 0
+                  }
+                },
+                {
+                  "element": "list",
+                  "label": "WG P-ENV Mode",
+                  "parameter": {
+                    "id": 305
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 8,
+                    "y": 0
+                  }
+                },
+                {
+                  "element": "list",
+                  "label": "WG Bender Mode",
+                  "parameter": {
+                    "id": 306
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 10,
+                    "y": 0
+                  }
+                },
+                {
+                  "element": "list",
+                  "label": "WG Waveform",
+                  "parameter": {
+                    "id": 307
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 12,
+                    "y": 0
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "WG PCM Wave",
+                  "parameter": {
+                    "id": 308
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 14,
+                    "y": 0
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "WG Pulse Width",
+                  "parameter": {
+                    "id": 309
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 0,
+                    "y": 2
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "WG PW Velocity",
+                  "parameter": {
+                    "id": 310
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                {
+                  "element": "list",
+                  "label": "WG PW LFO Select",
+                  "parameter": {
+                    "id": 311
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 4,
+                    "y": 2
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "WG PW LFO Depth",
+                  "parameter": {
+                    "id": 312
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 6,
+                    "y": 2
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "WG PW Aftertouch",
+                  "parameter": {
+                    "id": 313
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 8,
+                    "y": 2
+                  }
+                }
+              ],
+              "id": "upper-p1-wg",
+              "title": "WG"
+            },
+            {
+              "elements": [
+                {
+                  "element": "knob",
+                  "label": "TVF Cutoff",
+                  "parameter": {
+                    "id": 314
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 0,
+                    "y": 0
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "TVF Resonance",
+                  "parameter": {
+                    "id": 315
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 2,
+                    "y": 0
+                  }
+                },
+                {
+                  "element": "list",
+                  "label": "TVF Keyfollow",
+                  "parameter": {
+                    "id": 316
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 4,
+                    "y": 0
+                  }
+                },
+                {
+                  "element": "list",
+                  "label": "TVF Bias Point",
+                  "parameter": {
+                    "id": 317
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 6,
+                    "y": 0
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "TVF Bias Level",
+                  "parameter": {
+                    "id": 318
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 8,
+                    "y": 0
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "TVF ENV Depth",
+                  "parameter": {
+                    "id": 319
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 10,
+                    "y": 0
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "TVF ENV Velocity",
+                  "parameter": {
+                    "id": 320
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 12,
+                    "y": 0
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "TVF ENV Depth Keyfollow",
+                  "parameter": {
+                    "id": 321
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 14,
+                    "y": 0
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "TVF ENV Time Keyfollow",
+                  "parameter": {
+                    "id": 322
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 0,
+                    "y": 2
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "TVF ENV T1",
+                  "parameter": {
+                    "id": 323
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "TVF ENV T2",
+                  "parameter": {
+                    "id": 324
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 4,
+                    "y": 2
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "TVF ENV T3",
+                  "parameter": {
+                    "id": 325
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 6,
+                    "y": 2
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "TVF ENV T4",
+                  "parameter": {
+                    "id": 326
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 8,
+                    "y": 2
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "TVF ENV T5",
+                  "parameter": {
+                    "id": 327
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 10,
+                    "y": 2
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "TVF ENV L1",
+                  "parameter": {
+                    "id": 328
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 12,
+                    "y": 2
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "TVF ENV L2",
+                  "parameter": {
+                    "id": 329
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 14,
+                    "y": 2
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "TVF ENV L3",
+                  "parameter": {
+                    "id": 330
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 0,
+                    "y": 4
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "TVF ENV Sustain",
+                  "parameter": {
+                    "id": 331
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 2,
+                    "y": 4
+                  }
+                },
+                {
+                  "element": "list",
+                  "label": "TVF ENV End",
+                  "parameter": {
+                    "id": 332
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 4,
+                    "y": 4
+                  }
+                },
+                {
+                  "element": "list",
+                  "label": "TVF LFO Select",
+                  "parameter": {
+                    "id": 333
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 6,
+                    "y": 4
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "TVF LFO Depth",
+                  "parameter": {
+                    "id": 334
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 8,
+                    "y": 4
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "TVF Aftertouch",
+                  "parameter": {
+                    "id": 335
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 10,
+                    "y": 4
+                  }
+                }
+              ],
+              "id": "upper-p1-tvf",
+              "title": "TVF"
+            },
+            {
+              "elements": [
+                {
+                  "element": "knob",
+                  "label": "TVA Level",
+                  "parameter": {
+                    "id": 336
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 0,
+                    "y": 0
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "TVA Velocity",
+                  "parameter": {
+                    "id": 337
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 2,
+                    "y": 0
+                  }
+                },
+                {
+                  "element": "list",
+                  "label": "TVA Bias Point",
+                  "parameter": {
+                    "id": 338
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 4,
+                    "y": 0
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "TVA Bias Level",
+                  "parameter": {
+                    "id": 339
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 6,
+                    "y": 0
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "TVA ENV T1",
+                  "parameter": {
+                    "id": 340
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 8,
+                    "y": 0
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "TVA ENV T2",
+                  "parameter": {
+                    "id": 341
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 10,
+                    "y": 0
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "TVA ENV T3",
+                  "parameter": {
+                    "id": 342
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 12,
+                    "y": 0
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "TVA ENV T4",
+                  "parameter": {
+                    "id": 343
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 14,
+                    "y": 0
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "TVA ENV T5",
+                  "parameter": {
+                    "id": 344
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 0,
+                    "y": 2
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "TVA ENV L1",
+                  "parameter": {
+                    "id": 345
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "TVA ENV L2",
+                  "parameter": {
+                    "id": 346
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 4,
+                    "y": 2
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "TVA ENV L3",
+                  "parameter": {
+                    "id": 347
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 6,
+                    "y": 2
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "TVA ENV Sustain",
+                  "parameter": {
+                    "id": 348
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 8,
+                    "y": 2
+                  }
+                },
+                {
+                  "element": "list",
+                  "label": "TVA ENV End",
+                  "parameter": {
+                    "id": 349
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 10,
+                    "y": 2
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "TVA ENV Velocity Follow",
+                  "parameter": {
+                    "id": 350
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 12,
+                    "y": 2
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "TVA ENV Time Keyfollow",
+                  "parameter": {
+                    "id": 351
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 14,
+                    "y": 2
+                  }
+                },
+                {
+                  "element": "list",
+                  "label": "TVA LFO Select",
+                  "parameter": {
+                    "id": 352
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 0,
+                    "y": 4
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "TVA LFO Depth",
+                  "parameter": {
+                    "id": 353
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 2,
+                    "y": 4
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "TVA Aftertouch",
+                  "parameter": {
+                    "id": 354
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 4,
+                    "y": 4
+                  }
+                }
+              ],
+              "id": "upper-p1-tva",
+              "title": "TVA"
+            }
+          ],
+          "title": "Partial 1"
+        },
+        {
+          "id": "upper-p2",
+          "pages": [
+            {
+              "elements": [
+                {
+                  "element": "list",
+                  "label": "WG Pitch Coarse",
+                  "parameter": {
+                    "id": 401
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 0,
+                    "y": 0
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "WG Pitch Fine",
+                  "parameter": {
+                    "id": 402
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 2,
+                    "y": 0
+                  }
+                },
+                {
+                  "element": "list",
+                  "label": "WG Pitch Keyfollow",
+                  "parameter": {
+                    "id": 403
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 4,
+                    "y": 0
+                  }
+                },
+                {
+                  "element": "list",
+                  "label": "WG LFO Mode",
+                  "parameter": {
+                    "id": 404
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 6,
+                    "y": 0
+                  }
+                },
+                {
+                  "element": "list",
+                  "label": "WG P-ENV Mode",
+                  "parameter": {
+                    "id": 405
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 8,
+                    "y": 0
+                  }
+                },
+                {
+                  "element": "list",
+                  "label": "WG Bender Mode",
+                  "parameter": {
+                    "id": 406
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 10,
+                    "y": 0
+                  }
+                },
+                {
+                  "element": "list",
+                  "label": "WG Waveform",
+                  "parameter": {
+                    "id": 407
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 12,
+                    "y": 0
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "WG PCM Wave",
+                  "parameter": {
+                    "id": 408
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 14,
+                    "y": 0
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "WG Pulse Width",
+                  "parameter": {
+                    "id": 409
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 0,
+                    "y": 2
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "WG PW Velocity",
+                  "parameter": {
+                    "id": 410
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                {
+                  "element": "list",
+                  "label": "WG PW LFO Select",
+                  "parameter": {
+                    "id": 411
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 4,
+                    "y": 2
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "WG PW LFO Depth",
+                  "parameter": {
+                    "id": 412
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 6,
+                    "y": 2
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "WG PW Aftertouch",
+                  "parameter": {
+                    "id": 413
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 8,
+                    "y": 2
+                  }
+                }
+              ],
+              "id": "upper-p2-wg",
+              "title": "WG"
+            },
+            {
+              "elements": [
+                {
+                  "element": "knob",
+                  "label": "TVF Cutoff",
+                  "parameter": {
+                    "id": 414
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 0,
+                    "y": 0
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "TVF Resonance",
+                  "parameter": {
+                    "id": 415
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 2,
+                    "y": 0
+                  }
+                },
+                {
+                  "element": "list",
+                  "label": "TVF Keyfollow",
+                  "parameter": {
+                    "id": 416
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 4,
+                    "y": 0
+                  }
+                },
+                {
+                  "element": "list",
+                  "label": "TVF Bias Point",
+                  "parameter": {
+                    "id": 417
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 6,
+                    "y": 0
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "TVF Bias Level",
+                  "parameter": {
+                    "id": 418
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 8,
+                    "y": 0
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "TVF ENV Depth",
+                  "parameter": {
+                    "id": 419
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 10,
+                    "y": 0
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "TVF ENV Velocity",
+                  "parameter": {
+                    "id": 420
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 12,
+                    "y": 0
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "TVF ENV Depth Keyfollow",
+                  "parameter": {
+                    "id": 421
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 14,
+                    "y": 0
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "TVF ENV Time Keyfollow",
+                  "parameter": {
+                    "id": 422
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 0,
+                    "y": 2
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "TVF ENV T1",
+                  "parameter": {
+                    "id": 423
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "TVF ENV T2",
+                  "parameter": {
+                    "id": 424
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 4,
+                    "y": 2
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "TVF ENV T3",
+                  "parameter": {
+                    "id": 425
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 6,
+                    "y": 2
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "TVF ENV T4",
+                  "parameter": {
+                    "id": 426
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 8,
+                    "y": 2
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "TVF ENV T5",
+                  "parameter": {
+                    "id": 427
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 10,
+                    "y": 2
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "TVF ENV L1",
+                  "parameter": {
+                    "id": 428
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 12,
+                    "y": 2
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "TVF ENV L2",
+                  "parameter": {
+                    "id": 429
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 14,
+                    "y": 2
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "TVF ENV L3",
+                  "parameter": {
+                    "id": 430
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 0,
+                    "y": 4
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "TVF ENV Sustain",
+                  "parameter": {
+                    "id": 431
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 2,
+                    "y": 4
+                  }
+                },
+                {
+                  "element": "list",
+                  "label": "TVF ENV End",
+                  "parameter": {
+                    "id": 432
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 4,
+                    "y": 4
+                  }
+                },
+                {
+                  "element": "list",
+                  "label": "TVF LFO Select",
+                  "parameter": {
+                    "id": 433
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 6,
+                    "y": 4
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "TVF LFO Depth",
+                  "parameter": {
+                    "id": 434
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 8,
+                    "y": 4
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "TVF Aftertouch",
+                  "parameter": {
+                    "id": 435
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 10,
+                    "y": 4
+                  }
+                }
+              ],
+              "id": "upper-p2-tvf",
+              "title": "TVF"
+            },
+            {
+              "elements": [
+                {
+                  "element": "knob",
+                  "label": "TVA Level",
+                  "parameter": {
+                    "id": 436
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 0,
+                    "y": 0
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "TVA Velocity",
+                  "parameter": {
+                    "id": 437
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 2,
+                    "y": 0
+                  }
+                },
+                {
+                  "element": "list",
+                  "label": "TVA Bias Point",
+                  "parameter": {
+                    "id": 438
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 4,
+                    "y": 0
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "TVA Bias Level",
+                  "parameter": {
+                    "id": 439
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 6,
+                    "y": 0
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "TVA ENV T1",
+                  "parameter": {
+                    "id": 440
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 8,
+                    "y": 0
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "TVA ENV T2",
+                  "parameter": {
+                    "id": 441
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 10,
+                    "y": 0
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "TVA ENV T3",
+                  "parameter": {
+                    "id": 442
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 12,
+                    "y": 0
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "TVA ENV T4",
+                  "parameter": {
+                    "id": 443
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 14,
+                    "y": 0
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "TVA ENV T5",
+                  "parameter": {
+                    "id": 444
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 0,
+                    "y": 2
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "TVA ENV L1",
+                  "parameter": {
+                    "id": 445
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "TVA ENV L2",
+                  "parameter": {
+                    "id": 446
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 4,
+                    "y": 2
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "TVA ENV L3",
+                  "parameter": {
+                    "id": 447
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 6,
+                    "y": 2
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "TVA ENV Sustain",
+                  "parameter": {
+                    "id": 448
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 8,
+                    "y": 2
+                  }
+                },
+                {
+                  "element": "list",
+                  "label": "TVA ENV End",
+                  "parameter": {
+                    "id": 449
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 10,
+                    "y": 2
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "TVA ENV Velocity Follow",
+                  "parameter": {
+                    "id": 450
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 12,
+                    "y": 2
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "TVA ENV Time Keyfollow",
+                  "parameter": {
+                    "id": 451
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 14,
+                    "y": 2
+                  }
+                },
+                {
+                  "element": "list",
+                  "label": "TVA LFO Select",
+                  "parameter": {
+                    "id": 452
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 0,
+                    "y": 4
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "TVA LFO Depth",
+                  "parameter": {
+                    "id": 453
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 2,
+                    "y": 4
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "TVA Aftertouch",
+                  "parameter": {
+                    "id": 454
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 4,
+                    "y": 4
+                  }
+                }
+              ],
+              "id": "upper-p2-tva",
+              "title": "TVA"
+            }
+          ],
+          "title": "Partial 2"
+        }
+      ],
+      "title": "Upper"
+    },
+    {
+      "id": "lower",
+      "pages": [
+        {
+          "id": "lower-common",
+          "pages": [
+            {
+              "elements": [
+                {
+                  "element": "list",
+                  "label": "Structure",
+                  "parameter": {
+                    "id": 201
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 0,
+                    "y": 0
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "P-ENV Velocity",
+                  "parameter": {
+                    "id": 202
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 2,
+                    "y": 0
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "P-ENV Time Keyfollow",
+                  "parameter": {
+                    "id": 203
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 4,
+                    "y": 0
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "P-ENV T1",
+                  "parameter": {
+                    "id": 204
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 6,
+                    "y": 0
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "P-ENV T2",
+                  "parameter": {
+                    "id": 205
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 8,
+                    "y": 0
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "P-ENV T3",
+                  "parameter": {
+                    "id": 206
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 10,
+                    "y": 0
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "P-ENV T4",
+                  "parameter": {
+                    "id": 207
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 12,
+                    "y": 0
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "P-ENV L0",
+                  "parameter": {
+                    "id": 208
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 14,
+                    "y": 0
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "P-ENV L1",
+                  "parameter": {
+                    "id": 209
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 0,
+                    "y": 2
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "P-ENV L2",
+                  "parameter": {
+                    "id": 210
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "P-ENV Sustain",
+                  "parameter": {
+                    "id": 211
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 4,
+                    "y": 2
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "P-ENV End",
+                  "parameter": {
+                    "id": 212
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 6,
+                    "y": 2
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "Pitch LFO Depth",
+                  "parameter": {
+                    "id": 213
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 8,
+                    "y": 2
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "Pitch Lever Depth",
+                  "parameter": {
+                    "id": 214
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 10,
+                    "y": 2
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "Pitch Aftertouch Depth",
+                  "parameter": {
+                    "id": 215
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 12,
+                    "y": 2
+                  }
+                },
+                {
+                  "element": "list",
+                  "label": "LFO1 Waveform",
+                  "parameter": {
+                    "id": 216
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 14,
+                    "y": 2
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "LFO1 Rate",
+                  "parameter": {
+                    "id": 217
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 0,
+                    "y": 4
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "LFO1 Delay",
+                  "parameter": {
+                    "id": 218
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 2,
+                    "y": 4
+                  }
+                },
+                {
+                  "element": "list",
+                  "label": "LFO1 Sync",
+                  "parameter": {
+                    "id": 219
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 4,
+                    "y": 4
+                  }
+                },
+                {
+                  "element": "list",
+                  "label": "LFO2 Waveform",
+                  "parameter": {
+                    "id": 220
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 6,
+                    "y": 4
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "LFO2 Rate",
+                  "parameter": {
+                    "id": 221
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 8,
+                    "y": 4
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "LFO2 Delay",
+                  "parameter": {
+                    "id": 222
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 10,
+                    "y": 4
+                  }
+                },
+                {
+                  "element": "list",
+                  "label": "LFO2 Sync",
+                  "parameter": {
+                    "id": 223
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 12,
+                    "y": 4
+                  }
+                },
+                {
+                  "element": "list",
+                  "label": "LFO3 Waveform",
+                  "parameter": {
+                    "id": 224
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 14,
+                    "y": 4
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "LFO3 Rate",
+                  "parameter": {
+                    "id": 225
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 0,
+                    "y": 6
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "LFO3 Delay",
+                  "parameter": {
+                    "id": 226
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 2,
+                    "y": 6
+                  }
+                },
+                {
+                  "element": "list",
+                  "label": "LFO3 Sync",
+                  "parameter": {
+                    "id": 227
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 4,
+                    "y": 6
+                  }
+                }
+              ],
+              "id": "lower-common-pitch",
+              "title": "Pitch & LFO"
+            },
+            {
+              "elements": [
+                {
+                  "element": "list",
+                  "label": "Low EQ Frequency",
+                  "parameter": {
+                    "id": 228
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 0,
+                    "y": 0
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "Low EQ Gain",
+                  "parameter": {
+                    "id": 229
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 2,
+                    "y": 0
+                  }
+                },
+                {
+                  "element": "list",
+                  "label": "High EQ Frequency",
+                  "parameter": {
+                    "id": 230
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 4,
+                    "y": 0
+                  }
+                },
+                {
+                  "element": "list",
+                  "label": "High EQ Q",
+                  "parameter": {
+                    "id": 231
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 6,
+                    "y": 0
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "High EQ Gain",
+                  "parameter": {
+                    "id": 232
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 8,
+                    "y": 0
+                  }
+                },
+                {
+                  "element": "list",
+                  "label": "Chorus Type",
+                  "parameter": {
+                    "id": 233
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 10,
+                    "y": 0
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "Chorus Rate",
+                  "parameter": {
+                    "id": 234
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 12,
+                    "y": 0
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "Chorus Depth",
+                  "parameter": {
+                    "id": 235
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 14,
+                    "y": 0
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "Chorus Balance",
+                  "parameter": {
+                    "id": 236
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 0,
+                    "y": 2
+                  }
+                },
+                {
+                  "element": "list",
+                  "label": "Partial Mute",
+                  "parameter": {
+                    "id": 237
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "Partial Balance",
+                  "parameter": {
+                    "id": 238
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 4,
+                    "y": 2
+                  }
+                }
+              ],
+              "id": "lower-common-eq,",
+              "title": "EQ, Chorus & Mix"
+            }
+          ],
+          "title": "Common"
+        },
+        {
+          "id": "lower-p1",
+          "pages": [
+            {
+              "elements": [
+                {
+                  "element": "list",
+                  "label": "WG Pitch Coarse",
+                  "parameter": {
+                    "id": 501
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 0,
+                    "y": 0
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "WG Pitch Fine",
+                  "parameter": {
+                    "id": 502
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 2,
+                    "y": 0
+                  }
+                },
+                {
+                  "element": "list",
+                  "label": "WG Pitch Keyfollow",
+                  "parameter": {
+                    "id": 503
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 4,
+                    "y": 0
+                  }
+                },
+                {
+                  "element": "list",
+                  "label": "WG LFO Mode",
+                  "parameter": {
+                    "id": 504
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 6,
+                    "y": 0
+                  }
+                },
+                {
+                  "element": "list",
+                  "label": "WG P-ENV Mode",
+                  "parameter": {
+                    "id": 505
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 8,
+                    "y": 0
+                  }
+                },
+                {
+                  "element": "list",
+                  "label": "WG Bender Mode",
+                  "parameter": {
+                    "id": 506
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 10,
+                    "y": 0
+                  }
+                },
+                {
+                  "element": "list",
+                  "label": "WG Waveform",
+                  "parameter": {
+                    "id": 507
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 12,
+                    "y": 0
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "WG PCM Wave",
+                  "parameter": {
+                    "id": 508
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 14,
+                    "y": 0
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "WG Pulse Width",
+                  "parameter": {
+                    "id": 509
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 0,
+                    "y": 2
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "WG PW Velocity",
+                  "parameter": {
+                    "id": 510
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                {
+                  "element": "list",
+                  "label": "WG PW LFO Select",
+                  "parameter": {
+                    "id": 511
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 4,
+                    "y": 2
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "WG PW LFO Depth",
+                  "parameter": {
+                    "id": 512
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 6,
+                    "y": 2
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "WG PW Aftertouch",
+                  "parameter": {
+                    "id": 513
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 8,
+                    "y": 2
+                  }
+                }
+              ],
+              "id": "lower-p1-wg",
+              "title": "WG"
+            },
+            {
+              "elements": [
+                {
+                  "element": "knob",
+                  "label": "TVF Cutoff",
+                  "parameter": {
+                    "id": 514
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 0,
+                    "y": 0
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "TVF Resonance",
+                  "parameter": {
+                    "id": 515
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 2,
+                    "y": 0
+                  }
+                },
+                {
+                  "element": "list",
+                  "label": "TVF Keyfollow",
+                  "parameter": {
+                    "id": 516
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 4,
+                    "y": 0
+                  }
+                },
+                {
+                  "element": "list",
+                  "label": "TVF Bias Point",
+                  "parameter": {
+                    "id": 517
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 6,
+                    "y": 0
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "TVF Bias Level",
+                  "parameter": {
+                    "id": 518
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 8,
+                    "y": 0
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "TVF ENV Depth",
+                  "parameter": {
+                    "id": 519
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 10,
+                    "y": 0
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "TVF ENV Velocity",
+                  "parameter": {
+                    "id": 520
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 12,
+                    "y": 0
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "TVF ENV Depth Keyfollow",
+                  "parameter": {
+                    "id": 521
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 14,
+                    "y": 0
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "TVF ENV Time Keyfollow",
+                  "parameter": {
+                    "id": 522
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 0,
+                    "y": 2
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "TVF ENV T1",
+                  "parameter": {
+                    "id": 523
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "TVF ENV T2",
+                  "parameter": {
+                    "id": 524
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 4,
+                    "y": 2
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "TVF ENV T3",
+                  "parameter": {
+                    "id": 525
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 6,
+                    "y": 2
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "TVF ENV T4",
+                  "parameter": {
+                    "id": 526
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 8,
+                    "y": 2
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "TVF ENV T5",
+                  "parameter": {
+                    "id": 527
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 10,
+                    "y": 2
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "TVF ENV L1",
+                  "parameter": {
+                    "id": 528
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 12,
+                    "y": 2
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "TVF ENV L2",
+                  "parameter": {
+                    "id": 529
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 14,
+                    "y": 2
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "TVF ENV L3",
+                  "parameter": {
+                    "id": 530
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 0,
+                    "y": 4
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "TVF ENV Sustain",
+                  "parameter": {
+                    "id": 531
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 2,
+                    "y": 4
+                  }
+                },
+                {
+                  "element": "list",
+                  "label": "TVF ENV End",
+                  "parameter": {
+                    "id": 532
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 4,
+                    "y": 4
+                  }
+                },
+                {
+                  "element": "list",
+                  "label": "TVF LFO Select",
+                  "parameter": {
+                    "id": 533
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 6,
+                    "y": 4
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "TVF LFO Depth",
+                  "parameter": {
+                    "id": 534
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 8,
+                    "y": 4
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "TVF Aftertouch",
+                  "parameter": {
+                    "id": 535
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 10,
+                    "y": 4
+                  }
+                }
+              ],
+              "id": "lower-p1-tvf",
+              "title": "TVF"
+            },
+            {
+              "elements": [
+                {
+                  "element": "knob",
+                  "label": "TVA Level",
+                  "parameter": {
+                    "id": 536
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 0,
+                    "y": 0
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "TVA Velocity",
+                  "parameter": {
+                    "id": 537
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 2,
+                    "y": 0
+                  }
+                },
+                {
+                  "element": "list",
+                  "label": "TVA Bias Point",
+                  "parameter": {
+                    "id": 538
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 4,
+                    "y": 0
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "TVA Bias Level",
+                  "parameter": {
+                    "id": 539
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 6,
+                    "y": 0
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "TVA ENV T1",
+                  "parameter": {
+                    "id": 540
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 8,
+                    "y": 0
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "TVA ENV T2",
+                  "parameter": {
+                    "id": 541
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 10,
+                    "y": 0
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "TVA ENV T3",
+                  "parameter": {
+                    "id": 542
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 12,
+                    "y": 0
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "TVA ENV T4",
+                  "parameter": {
+                    "id": 543
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 14,
+                    "y": 0
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "TVA ENV T5",
+                  "parameter": {
+                    "id": 544
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 0,
+                    "y": 2
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "TVA ENV L1",
+                  "parameter": {
+                    "id": 545
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "TVA ENV L2",
+                  "parameter": {
+                    "id": 546
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 4,
+                    "y": 2
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "TVA ENV L3",
+                  "parameter": {
+                    "id": 547
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 6,
+                    "y": 2
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "TVA ENV Sustain",
+                  "parameter": {
+                    "id": 548
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 8,
+                    "y": 2
+                  }
+                },
+                {
+                  "element": "list",
+                  "label": "TVA ENV End",
+                  "parameter": {
+                    "id": 549
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 10,
+                    "y": 2
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "TVA ENV Velocity Follow",
+                  "parameter": {
+                    "id": 550
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 12,
+                    "y": 2
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "TVA ENV Time Keyfollow",
+                  "parameter": {
+                    "id": 551
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 14,
+                    "y": 2
+                  }
+                },
+                {
+                  "element": "list",
+                  "label": "TVA LFO Select",
+                  "parameter": {
+                    "id": 552
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 0,
+                    "y": 4
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "TVA LFO Depth",
+                  "parameter": {
+                    "id": 553
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 2,
+                    "y": 4
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "TVA Aftertouch",
+                  "parameter": {
+                    "id": 554
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 4,
+                    "y": 4
+                  }
+                }
+              ],
+              "id": "lower-p1-tva",
+              "title": "TVA"
+            }
+          ],
+          "title": "Partial 1"
+        },
+        {
+          "id": "lower-p2",
+          "pages": [
+            {
+              "elements": [
+                {
+                  "element": "list",
+                  "label": "WG Pitch Coarse",
+                  "parameter": {
+                    "id": 601
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 0,
+                    "y": 0
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "WG Pitch Fine",
+                  "parameter": {
+                    "id": 602
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 2,
+                    "y": 0
+                  }
+                },
+                {
+                  "element": "list",
+                  "label": "WG Pitch Keyfollow",
+                  "parameter": {
+                    "id": 603
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 4,
+                    "y": 0
+                  }
+                },
+                {
+                  "element": "list",
+                  "label": "WG LFO Mode",
+                  "parameter": {
+                    "id": 604
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 6,
+                    "y": 0
+                  }
+                },
+                {
+                  "element": "list",
+                  "label": "WG P-ENV Mode",
+                  "parameter": {
+                    "id": 605
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 8,
+                    "y": 0
+                  }
+                },
+                {
+                  "element": "list",
+                  "label": "WG Bender Mode",
+                  "parameter": {
+                    "id": 606
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 10,
+                    "y": 0
+                  }
+                },
+                {
+                  "element": "list",
+                  "label": "WG Waveform",
+                  "parameter": {
+                    "id": 607
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 12,
+                    "y": 0
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "WG PCM Wave",
+                  "parameter": {
+                    "id": 608
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 14,
+                    "y": 0
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "WG Pulse Width",
+                  "parameter": {
+                    "id": 609
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 0,
+                    "y": 2
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "WG PW Velocity",
+                  "parameter": {
+                    "id": 610
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                {
+                  "element": "list",
+                  "label": "WG PW LFO Select",
+                  "parameter": {
+                    "id": 611
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 4,
+                    "y": 2
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "WG PW LFO Depth",
+                  "parameter": {
+                    "id": 612
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 6,
+                    "y": 2
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "WG PW Aftertouch",
+                  "parameter": {
+                    "id": 613
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 8,
+                    "y": 2
+                  }
+                }
+              ],
+              "id": "lower-p2-wg",
+              "title": "WG"
+            },
+            {
+              "elements": [
+                {
+                  "element": "knob",
+                  "label": "TVF Cutoff",
+                  "parameter": {
+                    "id": 614
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 0,
+                    "y": 0
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "TVF Resonance",
+                  "parameter": {
+                    "id": 615
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 2,
+                    "y": 0
+                  }
+                },
+                {
+                  "element": "list",
+                  "label": "TVF Keyfollow",
+                  "parameter": {
+                    "id": 616
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 4,
+                    "y": 0
+                  }
+                },
+                {
+                  "element": "list",
+                  "label": "TVF Bias Point",
+                  "parameter": {
+                    "id": 617
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 6,
+                    "y": 0
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "TVF Bias Level",
+                  "parameter": {
+                    "id": 618
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 8,
+                    "y": 0
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "TVF ENV Depth",
+                  "parameter": {
+                    "id": 619
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 10,
+                    "y": 0
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "TVF ENV Velocity",
+                  "parameter": {
+                    "id": 620
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 12,
+                    "y": 0
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "TVF ENV Depth Keyfollow",
+                  "parameter": {
+                    "id": 621
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 14,
+                    "y": 0
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "TVF ENV Time Keyfollow",
+                  "parameter": {
+                    "id": 622
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 0,
+                    "y": 2
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "TVF ENV T1",
+                  "parameter": {
+                    "id": 623
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "TVF ENV T2",
+                  "parameter": {
+                    "id": 624
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 4,
+                    "y": 2
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "TVF ENV T3",
+                  "parameter": {
+                    "id": 625
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 6,
+                    "y": 2
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "TVF ENV T4",
+                  "parameter": {
+                    "id": 626
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 8,
+                    "y": 2
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "TVF ENV T5",
+                  "parameter": {
+                    "id": 627
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 10,
+                    "y": 2
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "TVF ENV L1",
+                  "parameter": {
+                    "id": 628
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 12,
+                    "y": 2
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "TVF ENV L2",
+                  "parameter": {
+                    "id": 629
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 14,
+                    "y": 2
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "TVF ENV L3",
+                  "parameter": {
+                    "id": 630
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 0,
+                    "y": 4
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "TVF ENV Sustain",
+                  "parameter": {
+                    "id": 631
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 2,
+                    "y": 4
+                  }
+                },
+                {
+                  "element": "list",
+                  "label": "TVF ENV End",
+                  "parameter": {
+                    "id": 632
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 4,
+                    "y": 4
+                  }
+                },
+                {
+                  "element": "list",
+                  "label": "TVF LFO Select",
+                  "parameter": {
+                    "id": 633
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 6,
+                    "y": 4
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "TVF LFO Depth",
+                  "parameter": {
+                    "id": 634
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 8,
+                    "y": 4
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "TVF Aftertouch",
+                  "parameter": {
+                    "id": 635
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 10,
+                    "y": 4
+                  }
+                }
+              ],
+              "id": "lower-p2-tvf",
+              "title": "TVF"
+            },
+            {
+              "elements": [
+                {
+                  "element": "knob",
+                  "label": "TVA Level",
+                  "parameter": {
+                    "id": 636
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 0,
+                    "y": 0
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "TVA Velocity",
+                  "parameter": {
+                    "id": 637
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 2,
+                    "y": 0
+                  }
+                },
+                {
+                  "element": "list",
+                  "label": "TVA Bias Point",
+                  "parameter": {
+                    "id": 638
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 4,
+                    "y": 0
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "TVA Bias Level",
+                  "parameter": {
+                    "id": 639
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 6,
+                    "y": 0
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "TVA ENV T1",
+                  "parameter": {
+                    "id": 640
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 8,
+                    "y": 0
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "TVA ENV T2",
+                  "parameter": {
+                    "id": 641
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 10,
+                    "y": 0
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "TVA ENV T3",
+                  "parameter": {
+                    "id": 642
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 12,
+                    "y": 0
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "TVA ENV T4",
+                  "parameter": {
+                    "id": 643
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 14,
+                    "y": 0
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "TVA ENV T5",
+                  "parameter": {
+                    "id": 644
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 0,
+                    "y": 2
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "TVA ENV L1",
+                  "parameter": {
+                    "id": 645
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 2,
+                    "y": 2
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "TVA ENV L2",
+                  "parameter": {
+                    "id": 646
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 4,
+                    "y": 2
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "TVA ENV L3",
+                  "parameter": {
+                    "id": 647
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 6,
+                    "y": 2
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "TVA ENV Sustain",
+                  "parameter": {
+                    "id": 648
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 8,
+                    "y": 2
+                  }
+                },
+                {
+                  "element": "list",
+                  "label": "TVA ENV End",
+                  "parameter": {
+                    "id": 649
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 10,
+                    "y": 2
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "TVA ENV Velocity Follow",
+                  "parameter": {
+                    "id": 650
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 12,
+                    "y": 2
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "TVA ENV Time Keyfollow",
+                  "parameter": {
+                    "id": 651
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 14,
+                    "y": 2
+                  }
+                },
+                {
+                  "element": "list",
+                  "label": "TVA LFO Select",
+                  "parameter": {
+                    "id": 652
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 0,
+                    "y": 4
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "TVA LFO Depth",
+                  "parameter": {
+                    "id": 653
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 2,
+                    "y": 4
+                  }
+                },
+                {
+                  "element": "knob",
+                  "label": "TVA Aftertouch",
+                  "parameter": {
+                    "id": 654
+                  },
+                  "place": {
+                    "h": 2,
+                    "w": 2,
+                    "x": 4,
+                    "y": 4
+                  }
+                }
+              ],
+              "id": "lower-p2-tva",
+              "title": "TVA"
+            }
+          ],
+          "title": "Partial 2"
+        }
+      ],
+      "title": "Lower"
+    }
+  ],
+  "screen": {
+    "grid": {
+      "columns": 16,
+      "rows": 8
+    },
+    "min": {
+      "height": 340,
+      "width": 640
+    },
+    "mode": "full"
+  },
+  "version": 2
+}
