@@ -304,39 +304,43 @@ impl Play {
         };
     }
 
-    /// The next frame, at `ratio` times the note's pitch.
-    pub fn next(&mut self, bank: &Bank, ratio: f32) -> f32 {
+    /// Fills `out` with the next frames, at `ratio` times the note's pitch, times a gain from `from` rising by
+    /// `step` a frame.
+    pub fn run(&mut self, bank: &Bank, ratio: f32, out: &mut [f32], from: f32, step: f32) {
+        out.fill(0.0);
         if !self.active {
-            return 0.0;
+            return;
         }
-        let Some(data) = bank.samples.get(usize::from(self.sample)).and_then(|v| v.buffers().next().map(|b| (b, v.channels()))) else {
+        let Some((data, channels)) = bank.samples.get(usize::from(self.sample)).and_then(|v| v.buffers().next().map(|b| (b, v.channels()))) else {
             self.active = false;
-            return 0.0;
+            return;
         };
-        let (data, channels) = data;
         let c = usize::from(channels);
-        if !self.looped && self.frame + 1 >= self.end {
-            self.active = false;
-            return 0.0;
-        }
-        let at = |k: u32| -> f32 {
-            let mut i = self.frame + k;
-            if self.looped && i >= self.loop_end {
-                i = self.loop_start + (i - self.loop_end) % (self.loop_end - self.loop_start);
+        let advance = (self.step * ratio).clamp(0.0, MAX_STEP);
+        for (n, x) in out.iter_mut().enumerate() {
+            if !self.looped && self.frame + 1 >= self.end {
+                self.active = false;
+                return;
             }
-            // The view keeps GUARD_PRE frames before the first.
-            let idx = (GUARD_PRE as usize - 1 + i as usize) * c;
-            data.get(idx).map_or(0.0, |&s| f32::from(s) * (1.0 / 32768.0))
-        };
-        let y = cubic([at(0), at(1), at(2), at(3)], self.frac);
-        self.frac += (self.step * ratio).clamp(0.0, MAX_STEP);
-        let whole = self.frac as u32;
-        self.frac -= whole as f32;
-        self.frame += whole;
-        if self.looped && self.frame >= self.loop_end {
-            self.frame = self.loop_start + (self.frame - self.loop_end) % (self.loop_end - self.loop_start);
+            let at = |k: u32| -> f32 {
+                let mut i = self.frame + k;
+                if self.looped && i >= self.loop_end {
+                    i = self.loop_start + (i - self.loop_end) % (self.loop_end - self.loop_start);
+                }
+                // The view keeps GUARD_PRE frames before the first.
+                let idx = (GUARD_PRE as usize - 1 + i as usize) * c;
+                data.get(idx).map_or(0.0, |&s| f32::from(s) * (1.0 / 32768.0))
+            };
+            let y = cubic([at(0), at(1), at(2), at(3)], self.frac);
+            self.frac += advance;
+            let whole = self.frac as u32;
+            self.frac -= whole as f32;
+            self.frame += whole;
+            if self.looped && self.frame >= self.loop_end {
+                self.frame = self.loop_start + (self.frame - self.loop_end) % (self.loop_end - self.loop_start);
+            }
+            *x = y * self.gain * (from + step * n as f32);
         }
-        y * self.gain
     }
 }
 
@@ -358,7 +362,8 @@ mod tests {
         for w in 0..bank.waves.len() {
             let mut p = Play::IDLE;
             p.start(&bank, w, 60.0, 100, 48_000.0);
-            let x: Vec<f32> = (0..4 * 48_000).map(|_| p.next(&bank, 1.0)).collect();
+            let mut x = vec![0.0; 4 * 48_000];
+            x.chunks_mut(16).for_each(|x| p.run(&bank, 1.0, x, 1.0, 0.0));
             assert!(x.iter().all(|v| v.is_finite() && v.abs() < 1.5), "{}", bank.waves[w].name);
             assert!(x[..4800].iter().any(|v| v.abs() > 0.05), "{} sounds", bank.waves[w].name);
             assert_eq!(p.active, bank.regions[w].looped, "{} ends unless it loops", bank.waves[w].name);

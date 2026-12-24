@@ -2,7 +2,7 @@
 //! One sounding tone: its two partials, the structure that joins them (with the ring modulator), and its pitch
 //! envelope.
 
-use crate::dsp::{env_time, ladder_g, DcBlock, Env, EnvShape, Ladder, Lfo, LfoWave, Osc};
+use crate::dsp::{env_time, exp2, ladder_g, run_pair, DcBlock, Env, EnvShape, Ladder, LadderCoefs, Lfo, LfoWave, Osc};
 use crate::params::{p, t, Patch};
 use crate::pcm::{Bank, Play};
 use crate::{Note, CHUNK};
@@ -52,7 +52,7 @@ pub fn lfo_wave(v: f32) -> LfoWave {
 
 /// The LFO's rate, 0 to 100, in Hz: 0.05 to about 25.
 pub fn lfo_hz(v: f32) -> f32 {
-    0.05 * libm::powf(2.0, v * 0.09)
+    0.05 * exp2(v * 0.09)
 }
 
 /// The LFO's delay, 0 to 100, in seconds; 0 is none.
@@ -353,6 +353,7 @@ impl Voice {
         let manual = (tone(t::PITCH_LEVER) * c.lever + tone(t::PITCH_AFTERTOUCH) * c.aftertouch) * 0.01;
         let mut bufs = [[0.0f32; CHUNK]; 2];
         let mut over = true;
+        let mut tvf: [Option<(LadderCoefs, f32, f32)>; 2] = [None; 2];
         for (k, buf) in bufs.iter_mut().enumerate() {
             let part = &mut self.parts[k];
             let v = |i| patch.partial(self.tone, k, i);
@@ -379,12 +380,10 @@ impl Voice {
             let (from, step) = (part.amp, (amp - part.amp) / n as f32);
             part.amp = amp;
             if part.pcm {
-                let ratio = libm::powf(2.0, (semis + 69.0 - part.started) / 12.0);
-                for (i, x) in buf[..n].iter_mut().enumerate() {
-                    *x = part.play.next(bank, ratio) * (from + step * i as f32);
-                }
+                let ratio = exp2((semis + 69.0 - part.started) / 12.0);
+                part.play.run(bank, ratio, &mut buf[..n], from, step);
             } else {
-                let dt = 440.0 * libm::powf(2.0, semis / 12.0) / rate;
+                let dt = 440.0 * exp2(semis / 12.0) / rate;
                 let (lfo, sign) = select(v(p::PW_LFO));
                 let pw = (part.pulse + sign * lfos[lfo] * v(p::PW_LFO_DEPTH) * 0.5 + c.aftertouch * v(p::PW_AFTERTOUCH) / 7.0 * 50.0).clamp(0.0, 100.0);
                 let saw = v(p::WAVEFORM) >= 1.0;
@@ -393,27 +392,49 @@ impl Voice {
                 let env = part.tvf.tick(&part.tvf_shape, rate, n);
                 let (lfo, sign) = select(v(p::TVF_LFO));
                 let steps = part.cutoff + env * part.depth + sign * lfos[lfo] * v(p::TVF_LFO_DEPTH) * 0.2 + c.aftertouch * v(p::TVF_AFTERTOUCH) / 7.0 * 20.0;
-                let g = ladder_g(20.0 * libm::powf(2.0, steps.clamp(0.0, 110.0) * CUTOFF_OCTAVE), rate);
+                let g = ladder_g(20.0 * exp2(steps.clamp(0.0, 110.0) * CUTOFF_OCTAVE), rate);
                 let feedback = 3.9 * v(p::RESONANCE) / 30.0;
                 // The feedback takes level away from the pass band; this gives some of it back.
                 let makeup = 1.0 + 0.5 * feedback;
-                let pole = DcBlock::pole(rate);
-                for (i, x) in buf[..n].iter_mut().enumerate() {
-                    let y = part.ladder.run(part.dc.run(part.osc.next(saw, dt, width), pole), g, feedback);
-                    *x = y * makeup * (from + step * i as f32);
+                part.osc.run(saw, dt, width, &mut buf[..n]);
+                tvf[k] = Some((LadderCoefs::new(g, feedback), makeup * from, makeup * step));
+            }
+        }
+        let pole = DcBlock::pole(rate);
+        if let [Some(a), Some(b)] = tvf {
+            let [pa, pb] = &mut self.parts;
+            let [ba, bb] = &mut bufs;
+            run_pair([&mut pa.dc, &mut pb.dc], [&mut pa.ladder, &mut pb.ladder], [&a.0, &b.0], pole, &mut ba[..n], &mut bb[..n]);
+        } else {
+            for (k, t) in tvf.iter().enumerate() {
+                let (Some((coefs, _, _)), part) = (t, &mut self.parts[k]) else { continue };
+                for x in &mut bufs[k][..n] {
+                    *x = part.ladder.run(part.dc.run(*x, pole), coefs);
                 }
             }
         }
+        for (k, t) in tvf.iter().enumerate() {
+            let Some((_, from, step)) = *t else { continue };
+            // Out of the filters' loop, where it holds no sample back, so the compiler makes it a vector loop.
+            for (i, x) in bufs[k][..n].iter_mut().enumerate() {
+                *x *= from + step * i as f32;
+            }
+            self.parts[k].dc.flush();
+            self.parts[k].ladder.flush();
+        }
         let [a, b] = &bufs;
         let (g1, g2) = (if self.on[0] { self.balance[0] } else { 0.0 }, if self.on[1] { self.balance[1] } else { 0.0 });
+        // The ring's factor of 2 and the chase's level, once for the chunk.
+        let (g1, g2) = (g1 * self.level, g2 * self.level * if self.ring { 2.0 } else { 1.0 });
+        let fading = self.state == State::Fading;
         let mut loud = 0.0f32;
         for (i, out) in out.iter_mut().enumerate() {
-            let fade = self.fade;
-            if self.state == State::Fading {
+            let second = if self.ring { a[i] * b[i] } else { b[i] };
+            let mut y = g1 * a[i] + g2 * second;
+            if fading {
+                y *= self.fade;
                 self.fade = (self.fade - self.fade_step).max(0.0);
             }
-            let second = if self.ring { 2.0 * a[i] * b[i] } else { b[i] };
-            let y = (g1 * a[i] + g2 * second) * self.level * fade;
             loud = loud.max(libm::fabsf(y));
             *out += y;
         }

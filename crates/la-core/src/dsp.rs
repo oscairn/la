@@ -145,17 +145,24 @@ impl Lfo {
     }
 }
 
-/// A band-limited step: the correction around a jump at phase 0 for a phase moving `dt` per sample.
-fn blep(t: f32, dt: f32) -> f32 {
+/// A band-limited step: the correction around a jump at phase 0 for a phase moving `dt` per sample (`per` is
+/// `1 / dt`). Both sides are worked out and one kept, so a loop of these has no branch and can be a vector's.
+fn blep(t: f32, dt: f32, per: f32) -> f32 {
+    let (x, z) = (t * per, (t - 1.0) * per);
+    let after = x + x - x * x - 1.0;
+    let before = z * z + z + z + 1.0;
     if t < dt {
-        let x = t / dt;
-        x + x - x * x - 1.0
+        after
     } else if t > 1.0 - dt {
-        let x = (t - 1.0) / dt;
-        x * x + x + x + 1.0
+        before
     } else {
         0.0
     }
+}
+
+/// What is left of a value 0 or more past its whole number.
+fn frac(x: f32) -> f32 {
+    x - (x as u32) as f32
 }
 
 /// The synth partial's wave generator. The square is high for `width` of the cycle. The sawtooth is LA's: a ramp
@@ -166,29 +173,29 @@ pub struct Osc {
 }
 
 impl Osc {
-    /// One sample; `dt` is cycles per sample, `width` 0.02 to 0.98.
-    pub fn next(&mut self, saw: bool, dt: f32, width: f32) -> f32 {
+    /// Fills `out`, a chunk; `dt` is cycles per sample, `width` 0.02 to 0.98. Each sample's phase is worked out from
+    /// the first, not from the one before, so the samples do not wait on each other (over thousands of samples it
+    /// would lose precision).
+    pub fn run(&mut self, saw: bool, dt: f32, width: f32, out: &mut [f32]) {
         let dt = dt.clamp(1.0e-7, 0.45);
-        let p = self.phase;
-        let down = p - width + if p < width { 1.0 } else { 0.0 };
-        let y = if saw {
-            // Rises from -1 to 1 while open, then rests at 0: a jump of -1 at the cut and of -1 at the wrap.
-            let mut y = if p < width { 2.0 * p / width - 1.0 } else { 0.0 };
-            // `blep` smooths a jump of 2.
-            y -= 0.5 * blep(p, dt);
-            y -= 0.5 * blep(down, dt);
-            y
+        let (per, rise, start) = (1.0 / dt, 2.0 / width, self.phase);
+        let at = |i: usize| frac(start + i as f32 * dt);
+        if saw {
+            for (i, x) in out.iter_mut().enumerate() {
+                let (p, down) = (at(i), frac(at(i) - width + 1.0));
+                // Rises from -1 to 1 while open, then rests at 0: a jump of -1 at the cut and of -1 at the wrap;
+                // `blep` smooths a jump of 2.
+                let open = if p < width { p * rise - 1.0 } else { 0.0 };
+                *x = open - 0.5 * blep(p, dt, per) - 0.5 * blep(down, dt, per);
+            }
         } else {
-            let mut y = if p < width { 1.0 } else { -1.0 };
-            y += blep(p, dt);
-            y -= blep(down, dt);
-            y
-        };
-        self.phase = p + dt;
-        if self.phase >= 1.0 {
-            self.phase -= 1.0;
+            for (i, x) in out.iter_mut().enumerate() {
+                let (p, down) = (at(i), frac(at(i) - width + 1.0));
+                let high = if p < width { 1.0 } else { -1.0 };
+                *x = high + blep(p, dt, per) - blep(down, dt, per);
+            }
         }
-        y
+        self.phase = at(out.len());
     }
 }
 
@@ -209,8 +216,15 @@ impl DcBlock {
     pub fn run(&mut self, x: f32, pole: f32) -> f32 {
         let y = x - self.x + pole * self.y;
         self.x = x;
-        self.y = if libm::fabsf(y) < TINY { 0.0 } else { y };
+        self.y = y;
         y
+    }
+
+    /// Sets what has decayed to silence to zero, so no denormal number is kept: once a run of samples is enough.
+    pub fn flush(&mut self) {
+        if libm::fabsf(self.y) < TINY {
+            self.y = 0.0;
+        }
     }
 }
 
@@ -221,33 +235,110 @@ pub struct Ladder {
     pub(crate) s: [f32; 4],
 }
 
-impl Ladder {
-    pub fn run(&mut self, x: f32, g: f32, k: f32) -> f32 {
+/// What [`Ladder::run`] needs of a cutoff's `g` and a feedback `k`, worked out once for a run of samples.
+#[derive(Clone, Copy)]
+pub struct LadderCoefs {
+    /// Each stage's output is `gg` of its input and `keep` of its state.
+    gg: f32,
+    keep: f32,
+    /// The loop solved: the input's scale, and what each stage's state takes away from it.
+    input: f32,
+    sigma: [f32; 4],
+}
+
+impl LadderCoefs {
+    pub fn new(g: f32, k: f32) -> LadderCoefs {
         let gg = g / (1.0 + g);
         let gg2 = gg * gg;
-        let big_g = gg2 * gg2;
         let one = 1.0 / (1.0 + g);
+        let input = 1.0 / (1.0 + k * gg2 * gg2);
+        let feedback = k * input;
+        LadderCoefs { gg, keep: 1.0 - gg, input, sigma: [gg2 * gg * one, gg2 * one, gg * one, one].map(|x| feedback * x) }
+    }
+}
+
+impl Ladder {
+    pub fn run(&mut self, x: f32, c: &LadderCoefs) -> f32 {
         let s = &self.s;
-        let sigma = gg2 * gg * s[0] * one + gg2 * s[1] * one + gg * s[2] * one + s[3] * one;
-        let u = (x - k * sigma) / (1.0 + k * big_g);
+        let sigma = c.sigma[0] * s[0] + c.sigma[1] * s[1] + c.sigma[2] * s[2] + c.sigma[3] * s[3];
         // Keeps the resonance bounded when the cutoff moves fast.
-        let mut v = u.clamp(-4.0, 4.0);
+        let mut v = (x * c.input - sigma).clamp(-4.0, 4.0);
         for s in self.s.iter_mut() {
-            let w = (v - *s) * gg;
-            let y = w + *s;
-            *s = y + w;
-            if libm::fabsf(*s) < TINY {
-                *s = 0.0;
-            }
+            // The state's share is known before the input is, so each stage waits for one multiply and one add.
+            let y = c.gg * v + c.keep * *s;
+            *s = y + y - *s;
             v = y;
         }
         v
+    }
+
+    /// [`Ladder::run`] of this and `o` at once.
+    #[inline(always)]
+    fn run2(&mut self, o: &mut Ladder, x: f32, x2: f32, c: &LadderCoefs, c2: &LadderCoefs) -> (f32, f32) {
+        let (s, t) = (&self.s, &o.s);
+        let sa = c.sigma[0] * s[0] + c.sigma[1] * s[1] + c.sigma[2] * s[2] + c.sigma[3] * s[3];
+        let sb = c2.sigma[0] * t[0] + c2.sigma[1] * t[1] + c2.sigma[2] * t[2] + c2.sigma[3] * t[3];
+        let mut v = (x * c.input - sa).clamp(-4.0, 4.0);
+        let mut w = (x2 * c2.input - sb).clamp(-4.0, 4.0);
+        for (s, t) in self.s.iter_mut().zip(o.s.iter_mut()) {
+            let y = c.gg * v + c.keep * *s;
+            let z = c2.gg * w + c2.keep * *t;
+            *s = y + y - *s;
+            *t = z + z - *t;
+            v = y;
+            w = z;
+        }
+        (v, w)
+    }
+
+    /// Sets what has decayed to silence to zero, so no denormal number is kept: once a run of samples is enough.
+    pub fn flush(&mut self) {
+        for s in &mut self.s {
+            if libm::fabsf(*s) < TINY {
+                *s = 0.0;
+            }
+        }
+    }
+}
+
+/// Two partials' DC blocks and TVFs in one loop, so an in-order core has the one's work while it waits on the other's.
+pub fn run_pair(dc: [&mut DcBlock; 2], tvf: [&mut Ladder; 2], c: [&LadderCoefs; 2], pole: f32, a: &mut [f32], b: &mut [f32]) {
+    let ([da, db], [la, lb]) = (dc, tvf);
+    for (x, y) in a.iter_mut().zip(b.iter_mut()) {
+        (*x, *y) = la.run2(lb, da.run(*x, pole), db.run(*y, pole), c[0], c[1]);
     }
 }
 
 /// `g` of the TVF for a cutoff in Hz.
 pub fn ladder_g(hz: f32, rate: f32) -> f32 {
-    libm::tanf(PI * (hz / rate).clamp(1.0e-5, 0.49))
+    tan(PI * (hz / rate).clamp(1.0e-5, 0.49))
+}
+
+/// 2 to the `x`, within 3e-7 of it (under 0.0005 cents of a pitch): for what each chunk works out, cheaper than
+/// `libm`'s.
+pub fn exp2(x: f32) -> f32 {
+    let x = x.clamp(-126.0, 126.0);
+    // Rounds to the nearest whole number, which a cast does from above zero.
+    let n = (x + 128.5) as i32 - 128;
+    let f = x - n as f32;
+    const C: [f32; 6] = [core::f32::consts::LN_2, 0.240_226_5, 0.055_504_11, 0.009_618_129, 0.001_333_355_8, 0.000_154_035_3];
+    let p = 1.0 + f * (C[0] + f * (C[1] + f * (C[2] + f * (C[3] + f * (C[4] + f * C[5])))));
+    p * f32::from_bits(((n + 127) as u32) << 23)
+}
+
+/// The tangent of 0 to just under a quarter turn, within 3e-7 of it: a Pade fraction, about the turn's eighth from
+/// the other side.
+fn tan(x: f32) -> f32 {
+    let near = |x: f32| {
+        let x2 = x * x;
+        x * (945.0 - 105.0 * x2 + x2 * x2) / (945.0 - 420.0 * x2 + 15.0 * x2 * x2)
+    };
+    if x <= PI / 4.0 {
+        near(x)
+    } else {
+        // Exact from the eighth up, with what f32's quarter turn rounds away put back.
+        1.0 / near(PI / 2.0 - x - 4.371_139e-8)
+    }
 }
 
 /// A biquad, direct form I, with RBJ's shelves and peak.
@@ -324,14 +415,15 @@ impl Delay {
         let d = samples.clamp(0.0, (n - 2) as f32);
         let whole = d as usize;
         let frac = d - whole as f32;
-        let i = (self.at + n - whole) % n;
-        let j = (i + n - 1) % n;
+        let i = if self.at >= whole { self.at - whole } else { self.at + n - whole };
+        let j = if i == 0 { n - 1 } else { i - 1 };
         self.buf[i] + (self.buf[j] - self.buf[i]) * frac
     }
 
     pub fn tap(&self, samples: usize) -> f32 {
         let n = self.buf.len();
-        self.buf[(self.at + n - samples.min(n - 1)) % n]
+        let samples = samples.min(n - 1);
+        self.buf[if self.at >= samples { self.at - samples } else { self.at + n - samples }]
     }
 }
 
@@ -339,6 +431,9 @@ impl Delay {
 pub struct Chorus {
     line: Delay,
     phase: f32,
+    /// The sine and cosine of the phase, and of a sample's step of it.
+    lfo: (f32, f32),
+    turn: (f32, f32),
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -354,26 +449,36 @@ pub struct ChorusSettings {
 
 impl Chorus {
     pub fn new(rate: f32) -> Chorus {
-        Chorus { line: Delay::new((0.05 * rate) as usize + 4), phase: 0.0 }
+        Chorus { line: Delay::new((0.05 * rate) as usize + 4), phase: 0.0, lfo: (0.0, 1.0), turn: (0.0, 1.0) }
     }
 
     pub fn clear(&mut self) {
         self.line.clear();
     }
 
-    /// Its LFO's phase, 0 to 1.
-    pub fn phase(&self) -> f32 {
-        self.phase
+    /// Before a run of samples: works out the sine and cosine of its LFO's phase, which [`Chorus::lfo`] then turns a
+    /// step at a time instead of working them out at each sample.
+    pub fn start(&mut self, s: &ChorusSettings, rate: f32) {
+        let step = TAU * s.hz / rate;
+        self.turn = (libm::sinf(step), libm::cosf(step));
+        self.lfo = (libm::sinf(TAU * self.phase), libm::cosf(TAU * self.phase));
     }
 
-    pub fn run(&mut self, x: f32, s: &ChorusSettings, rate: f32) -> (f32, f32) {
+    /// Advances its LFO a sample and gives the sine and cosine of its phase, for [`Chorus::run`] and a tremolo.
+    pub fn lfo(&mut self, s: &ChorusSettings, rate: f32) -> (f32, f32) {
         self.phase += s.hz / rate;
         if self.phase >= 1.0 {
             self.phase -= 1.0;
         }
+        let ((sin, cos), (ts, tc)) = (self.lfo, self.turn);
+        self.lfo = (sin * tc + cos * ts, cos * tc - sin * ts);
+        self.lfo
+    }
+
+    pub fn run(&mut self, x: f32, s: &ChorusSettings, (sin, cos): (f32, f32), rate: f32) -> (f32, f32) {
         let ms = rate * 0.001;
-        let l = (s.delay_ms + s.depth_ms * libm::sinf(TAU * self.phase)) * ms;
-        let r = (s.delay_ms + s.depth_ms * libm::cosf(TAU * self.phase)) * ms;
+        let l = (s.delay_ms + s.depth_ms * sin) * ms;
+        let r = (s.delay_ms + s.depth_ms * cos) * ms;
         let (wl, wr) = (self.line.read(l), self.line.read(r));
         self.line.push(x + s.feedback * wl);
         let dry = 1.0 - s.balance;
@@ -390,6 +495,8 @@ pub struct Reverb {
     pre: Delay,
     echo: [Delay; 2],
     lengths: [[usize; 4]; 2],
+    /// Each comb's feedback for the decay last set.
+    gains: [[f32; 4]; 2],
     pass_lengths: [[usize; 2]; 2],
 }
 
@@ -419,6 +526,7 @@ impl Reverb {
             pre: Delay::new((0.1 * rate) as usize + 4),
             echo: [Delay::new((0.4 * rate) as usize + 4), Delay::new((0.4 * rate) as usize + 4)],
             lengths: [[1; 4]; 2],
+            gains: [[0.0; 4]; 2],
             pass_lengths: core::array::from_fn(|side| core::array::from_fn(|i| (PASSES[i] * ms * if side == 1 { SPREAD } else { 1.0 }) as usize)),
         }
     }
@@ -430,11 +538,13 @@ impl Reverb {
         self.lows = [[0.0; 4]; 2];
     }
 
-    pub fn set_size(&mut self, size: f32, rate: f32) {
+    /// The room's size and decay (seconds to -60 dB).
+    pub fn set_size(&mut self, size: f32, decay: f32, rate: f32) {
         let ms = rate * 0.001;
-        for (side, lengths) in self.lengths.iter_mut().enumerate() {
-            for (n, comb) in lengths.iter_mut().zip(COMBS) {
+        for (side, (lengths, gains)) in self.lengths.iter_mut().zip(&mut self.gains).enumerate() {
+            for ((n, g), comb) in lengths.iter_mut().zip(gains).zip(COMBS) {
                 *n = ((comb * size.clamp(0.3, 1.2) * ms * if side == 1 { SPREAD } else { 1.0 }) as usize).max(1);
+                *g = libm::powf(0.001, *n as f32 / (decay.max(0.1) * rate));
             }
         }
     }
@@ -460,7 +570,7 @@ impl Reverb {
             let mut sum = 0.0;
             for i in 0..4 {
                 let n = self.lengths[side][i];
-                let g = libm::powf(0.001, n as f32 / (s.decay.max(0.1) * rate));
+                let g = self.gains[side][i];
                 let y = self.combs[side][i].tap(n - 1);
                 let low = &mut self.lows[side][i];
                 *low = y + (*low - y) * s.damp;
@@ -494,8 +604,12 @@ pub struct Digital {
 }
 
 impl Digital {
-    pub fn run(&mut self, l: f32, r: f32, rate: f32) -> (f32, f32) {
-        let a = 1.0 - libm::expf(-TAU * 14_000.0f32.min(0.45 * rate) / rate);
+    /// The low-pass's coefficient for `rate`: give it to [`Digital::run`].
+    pub fn coef(rate: f32) -> f32 {
+        1.0 - libm::expf(-TAU * 14_000.0f32.min(0.45 * rate) / rate)
+    }
+
+    pub fn run(&mut self, l: f32, r: f32, a: f32, rate: f32) -> (f32, f32) {
         for (low, x) in self.low.iter_mut().zip([l, r]) {
             *low += (x - *low) * a;
             if libm::fabsf(*low) < TINY {
@@ -538,12 +652,26 @@ mod tests {
     fn the_oscillators_stay_in_range_and_pulse_width_narrows_the_saw() {
         for saw in [false, true] {
             let mut o = Osc { phase: 0.0 };
-            let x: Vec<f32> = (0..4800).map(|_| o.next(saw, 440.0 / 48000.0, 0.5)).collect();
+            let mut x = vec![0.0; 4800];
+            o.run(saw, 440.0 / 48000.0, 0.5, &mut x);
             assert!(x.iter().all(|v| v.abs() <= 1.6), "saw {saw}");
         }
-        let mut o = Osc { phase: 0.0 };
-        let silent = (0..1000).filter(|_| o.next(true, 0.01, 0.25) == 0.0).count();
+        let (mut o, mut x) = (Osc { phase: 0.0 }, vec![0.0; 1000]);
+        o.run(true, 0.01, 0.25, &mut x);
+        let silent = x.iter().filter(|&&v| v == 0.0).count();
         assert!((700..=760).contains(&silent), "{silent}");
+    }
+
+    #[test]
+    fn exp2_and_tan_are_close() {
+        for i in -1200..=1200 {
+            let x = i as f32 * 0.01;
+            assert!((exp2(x) / libm::exp2f(x) - 1.0).abs() < 3.0e-7, "2^{x}");
+        }
+        for i in 0..=1000 {
+            let x = PI * (1.0e-5 + 0.49 * i as f32 / 1000.0);
+            assert!((tan(x) / libm::tanf(x) - 1.0).abs() < 1.0e-6, "tan {x}");
+        }
     }
 
     #[test]
@@ -551,7 +679,9 @@ mod tests {
         let rms = |hz: f32, k: f32| {
             let mut f = Ladder::default();
             let g = ladder_g(1000.0, 48000.0);
-            let x: Vec<f32> = (0..9600).map(|i| f.run(libm::sinf(TAU * hz * i as f32 / 48000.0), g, k)).collect();
+            let c = LadderCoefs::new(g, k);
+            let x: Vec<f32> = (0..9600).map(|i| f.run(libm::sinf(TAU * hz * i as f32 / 48000.0), &c)).collect();
+            f.flush();
             libm::sqrtf(x[4800..].iter().map(|v| v * v).sum::<f32>() / 4800.0)
         };
         assert!(rms(100.0, 0.0) > 0.65 && rms(8000.0, 0.0) < 0.01);
