@@ -54,6 +54,12 @@
             "w": 2,
             "x": 8,
             "y": 0
+          },
+          "visible": {
+            "parameter": {
+              "id": 20
+            },
+            "value": 1
           }
         },
         {
@@ -158,6 +164,12 @@
             "w": 2,
             "x": 8,
             "y": 2
+          },
+          "visible": {
+            "parameter": {
+              "id": 20
+            },
+            "value": 1
           }
         },
         {
@@ -223,6 +235,12 @@
             "w": 2,
             "x": 2,
             "y": 4
+          },
+          "visible": {
+            "parameter": {
+              "id": 19
+            },
+            "value": 1
           }
         },
         {
@@ -236,6 +254,12 @@
             "w": 2,
             "x": 4,
             "y": 4
+          },
+          "visible": {
+            "parameter": {
+              "id": 19
+            },
+            "value": 1
           }
         },
         {
@@ -249,10 +273,16 @@
             "w": 2,
             "x": 6,
             "y": 4
+          },
+          "visible": {
+            "parameter": {
+              "id": 19
+            },
+            "value": 1
           }
         },
         {
-          "element": "list",
+          "element": "switch",
           "label": "Chase",
           "parameter": {
             "id": 19
@@ -265,7 +295,7 @@
           }
         },
         {
-          "element": "list",
+          "element": "switch",
           "label": "Portamento",
           "parameter": {
             "id": 20
@@ -304,7 +334,7 @@
           }
         },
         {
-          "element": "list",
+          "element": "switch",
           "label": "32 kHz Character",
           "parameter": {
             "id": 23
@@ -615,7 +645,7 @@
                   }
                 },
                 {
-                  "element": "list",
+                  "element": "switch",
                   "label": "LFO2 Sync",
                   "parameter": {
                     "id": 123
@@ -667,7 +697,7 @@
                   }
                 },
                 {
-                  "element": "list",
+                  "element": "switch",
                   "label": "LFO3 Sync",
                   "parameter": {
                     "id": 127
@@ -2585,7 +2615,7 @@
                   }
                 },
                 {
-                  "element": "list",
+                  "element": "switch",
                   "label": "LFO2 Sync",
                   "parameter": {
                     "id": 223
@@ -2637,7 +2667,7 @@
                   }
                 },
                 {
-                  "element": "list",
+                  "element": "switch",
                   "label": "LFO3 Sync",
                   "parameter": {
                     "id": 227

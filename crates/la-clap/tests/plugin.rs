@@ -75,6 +75,13 @@ fn structure(n: f64) -> Send {
 }
 
 #[test]
+fn activate_rejects_non_finite_or_non_positive_sample_rates() {
+    for rate in [0.0, -48_000.0, 7999.0, 384_001.0, f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
+        assert!(Harness::new(&clap_entry, ID, rate, 512).is_err(), "rate {rate} must be rejected");
+    }
+}
+
+#[test]
 fn a_note_sounds_at_its_sample_ends_once_and_the_plugin_sleeps() {
     let mut h = harness();
     let mut out = [vec![1.0f32; 256], vec![1.0f32; 256]];
@@ -704,9 +711,23 @@ fn page(section: Section, title: &str, id: &str, range: std::ops::Range<usize>) 
     let mut cell = elements.len() * 2;
     for i in range {
         let spec = section.table()[i];
-        let kind = if spec.labels.is_empty() { "knob" } else { "list" };
+        let kind = if spec.labels.is_empty() {
+            "knob"
+        } else if spec.labels == ["Off", "On"] {
+            "switch"
+        } else {
+            "list"
+        };
         let place = json!({ "x": 2 * (cell % 8), "y": 2 * (cell / 8), "w": 2, "h": 2 });
-        elements.push(json!({ "element": kind, "label": spec.name, "parameter": { "id": section.id(i) }, "place": place }));
+        let mut el = json!({ "element": kind, "label": spec.name, "parameter": { "id": section.id(i) }, "place": place });
+        if section == Section::Patch {
+            if matches!(i, g::CHASE_MODE | g::CHASE_LEVEL | g::CHASE_TIME) {
+                el["visible"] = json!({ "parameter": { "id": Section::Patch.id(g::CHASE) }, "value": 1 });
+            } else if matches!(i, g::PORTAMENTO_MODE | g::PORTAMENTO_TIME) {
+                el["visible"] = json!({ "parameter": { "id": Section::Patch.id(g::PORTAMENTO) }, "value": 1 });
+            }
+        }
+        elements.push(el);
         cell += 1;
     }
     assert!(cell <= 32, "{title} has more than a page holds");

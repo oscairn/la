@@ -131,11 +131,21 @@ const REVERBS: [(f32, f32, f32, f32); 16] = [
     (1.0, 0.35, 0.3, 0.0),
 ];
 
+/// Clamps a sample rate into the valid operating range, falling back to 48 kHz for non-finite or non-positive values.
+fn safe_rate(rate: f32) -> f32 {
+    if rate.is_finite() && rate > 0.0 {
+        rate.clamp(8_000.0, 384_000.0)
+    } else {
+        48_000.0
+    }
+}
+
 impl Engine {
     /// The most notes that can end in one run.
     pub const VOICES: usize = VOICES;
 
     pub fn new(rate: f32) -> Engine {
+        let rate = safe_rate(rate);
         Engine {
             rate,
             patch: Patch::default(),
@@ -165,6 +175,7 @@ impl Engine {
 
     /// The bytes an engine's delay lines take at `rate`, beside the engine's own size.
     pub fn delay_bytes(rate: f32) -> u64 {
+        let rate = safe_rate(rate);
         let samples = 2 * Chorus::samples(rate) + Reverb::samples(rate);
         samples as u64 * size_of::<f32>() as u64
     }
@@ -549,8 +560,8 @@ impl Engine {
                 if digital {
                     (l2, r2) = self.digital.run(l2, r2, digital_coef, rate);
                 }
-                l = l2 * self.gain;
-                r = r2 * self.gain;
+                l = if l2.is_finite() { l2 * self.gain } else { 0.0 };
+                r = if r2.is_finite() { r2 * self.gain } else { 0.0 };
                 left[i] = l;
                 right[i] = r;
                 self.silent = if l.abs().max(r.abs()) > 1.0e-5 { 0 } else { self.silent.saturating_add(1) };
