@@ -222,7 +222,7 @@ impl DcBlock {
 
     /// Sets what has decayed to silence to zero, so no denormal number is kept: once a run of samples is enough.
     pub fn flush(&mut self) {
-        if libm::fabsf(self.y) < TINY {
+        if !self.y.is_finite() || libm::fabsf(self.y) < TINY {
             self.y = 0.0;
         }
     }
@@ -262,7 +262,8 @@ impl Ladder {
         let s = &self.s;
         let sigma = c.sigma[0] * s[0] + c.sigma[1] * s[1] + c.sigma[2] * s[2] + c.sigma[3] * s[3];
         // Keeps the resonance bounded when the cutoff moves fast.
-        let mut v = (x * c.input - sigma).clamp(-4.0, 4.0);
+        let drive = x * c.input - sigma;
+        let mut v = if drive.is_finite() { drive.clamp(-4.0, 4.0) } else { 0.0 };
         for s in self.s.iter_mut() {
             // The state's share is known before the input is, so each stage waits for one multiply and one add.
             let y = c.gg * v + c.keep * *s;
@@ -278,8 +279,10 @@ impl Ladder {
         let (s, t) = (&self.s, &o.s);
         let sa = c.sigma[0] * s[0] + c.sigma[1] * s[1] + c.sigma[2] * s[2] + c.sigma[3] * s[3];
         let sb = c2.sigma[0] * t[0] + c2.sigma[1] * t[1] + c2.sigma[2] * t[2] + c2.sigma[3] * t[3];
-        let mut v = (x * c.input - sa).clamp(-4.0, 4.0);
-        let mut w = (x2 * c2.input - sb).clamp(-4.0, 4.0);
+        let da = x * c.input - sa;
+        let db = x2 * c2.input - sb;
+        let mut v = if da.is_finite() { da.clamp(-4.0, 4.0) } else { 0.0 };
+        let mut w = if db.is_finite() { db.clamp(-4.0, 4.0) } else { 0.0 };
         for (s, t) in self.s.iter_mut().zip(o.s.iter_mut()) {
             let y = c.gg * v + c.keep * *s;
             let z = c2.gg * w + c2.keep * *t;
@@ -294,7 +297,7 @@ impl Ladder {
     /// Sets what has decayed to silence to zero, so no denormal number is kept: once a run of samples is enough.
     pub fn flush(&mut self) {
         for s in &mut self.s {
-            if libm::fabsf(*s) < TINY {
+            if !s.is_finite() || libm::fabsf(*s) < TINY {
                 *s = 0.0;
             }
         }
@@ -382,9 +385,10 @@ impl Biquad {
     }
 
     pub fn run(&mut self, x: f32) -> f32 {
+        let x = if x.is_finite() { x } else { 0.0 };
         let y = self.b[0] * x + self.b[1] * self.x[0] + self.b[2] * self.x[1] - self.a[0] * self.y[0] - self.a[1] * self.y[1];
         self.x = [x, self.x[0]];
-        self.y = [if libm::fabsf(y) < TINY { 0.0 } else { y }, self.y[0]];
+        self.y = [if !y.is_finite() || libm::fabsf(y) < TINY { 0.0 } else { y }, self.y[0]];
         self.y[0]
     }
 }
@@ -411,13 +415,13 @@ impl Delay {
 
     pub fn push(&mut self, x: f32) {
         self.at = if self.at + 1 == self.buf.len() { 0 } else { self.at + 1 };
-        self.buf[self.at] = if libm::fabsf(x) < TINY { 0.0 } else { x };
+        self.buf[self.at] = if !x.is_finite() || libm::fabsf(x) < TINY { 0.0 } else { x };
     }
 
     /// `samples` ago, 0 the last pushed; at most the length less two.
     pub fn read(&self, samples: f32) -> f32 {
         let n = self.buf.len();
-        let d = samples.clamp(0.0, (n - 2) as f32);
+        let d = if samples.is_finite() { samples.clamp(0.0, (n - 2) as f32) } else { 0.0 };
         let whole = d as usize;
         let frac = d - whole as f32;
         let i = if self.at >= whole { self.at - whole } else { self.at + n - whole };
@@ -597,7 +601,7 @@ impl Reverb {
                 let y = self.combs[side][i].tap(n - 1);
                 let low = &mut self.lows[side][i];
                 *low = y + (*low - y) * s.damp;
-                if libm::fabsf(*low) < TINY {
+                if !low.is_finite() || libm::fabsf(*low) < TINY {
                     *low = 0.0;
                 }
                 self.combs[side][i].push(x + g * *low);
@@ -635,7 +639,7 @@ impl Digital {
     pub fn run(&mut self, l: f32, r: f32, a: f32, rate: f32) -> (f32, f32) {
         for (low, x) in self.low.iter_mut().zip([l, r]) {
             *low += (x - *low) * a;
-            if libm::fabsf(*low) < TINY {
+            if !low.is_finite() || libm::fabsf(*low) < TINY {
                 *low = 0.0;
             }
         }
@@ -709,5 +713,22 @@ mod tests {
         };
         assert!(rms(100.0, 0.0) > 0.65 && rms(8000.0, 0.0) < 0.01);
         assert!(rms(1000.0, 3.5) > 2.0 * rms(1000.0, 0.0));
+    }
+
+    #[test]
+    fn delay_and_filters_stay_finite_on_non_finite_input() {
+        let mut d = Delay::new(16);
+        d.push(f32::NAN);
+        d.push(f32::INFINITY);
+        assert_eq!(d.read(f32::NAN), 0.0);
+        assert_eq!(d.read(f32::INFINITY), 0.0);
+        assert_eq!(d.read(f32::NEG_INFINITY), 0.0);
+        let mut bq = Biquad::low_shelf(200.0, 6.0, 48_000.0);
+        assert!(bq.run(f32::NAN).is_finite());
+        assert!(bq.run(f32::INFINITY).is_finite());
+        let mut l = Ladder::default();
+        let c = LadderCoefs::new(ladder_g(1000.0, 48_000.0), 3.5);
+        assert!(l.run(f32::NAN, &c).is_finite());
+        assert!(l.run(f32::INFINITY, &c).is_finite());
     }
 }

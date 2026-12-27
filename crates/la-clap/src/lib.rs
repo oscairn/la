@@ -3,10 +3,12 @@
 //! and controllers, the chosen PCM bank and the saved state around `oscairn-la-core`.
 
 mod choice;
+mod denormals;
 pub mod item;
 
 pub use choice::PICKER;
 use choice::{Item, Shared};
+use denormals::Ftz;
 use oscairn_la_core::params::COUNT;
 use oscairn_la_core::{Engine, Patch};
 use oscairn_plugin::clap_sys::entry::clap_plugin_entry;
@@ -143,6 +145,7 @@ impl Plugin for La {
         }
     }
     fn render(&mut self, block: &mut Block) {
+        let _ftz = Ftz::new();
         let frames = block.frames();
         let Some(engine) = self.current(block.params()) else { return };
         // The notes that ended, told once the outputs are given back.
