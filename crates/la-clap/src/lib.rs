@@ -137,7 +137,10 @@ impl Plugin for La {
                         engine.lever(0.0);
                         engine.aftertouch(0.0);
                     }
-                    123 => engine.note_off(channel),
+                    123 => {
+                        engine.pedal(false);
+                        engine.note_off(channel);
+                    }
                     _ => {}
                 }
             }
