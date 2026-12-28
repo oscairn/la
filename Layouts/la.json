@@ -4,6 +4,225 @@
     {
       "elements": [
         {
+          "api": 1,
+          "component": "LaStructure",
+          "element": "widget",
+          "fallback": {
+            "element": "list",
+            "label": "Upper Structure",
+            "parameter": {
+              "id": 101
+            }
+          },
+          "label": "LA Structure",
+          "parameters": [
+            {
+              "id": 1
+            },
+            {
+              "id": 15
+            },
+            {
+              "id": 12
+            },
+            {
+              "id": 13
+            },
+            {
+              "id": 14
+            },
+            {
+              "id": 101
+            },
+            {
+              "id": 137
+            },
+            {
+              "id": 138
+            },
+            {
+              "id": 136
+            },
+            {
+              "id": 336
+            },
+            {
+              "id": 314
+            },
+            {
+              "id": 307
+            },
+            {
+              "id": 308
+            },
+            {
+              "id": 436
+            },
+            {
+              "id": 414
+            },
+            {
+              "id": 407
+            },
+            {
+              "id": 408
+            },
+            {
+              "id": 201
+            },
+            {
+              "id": 237
+            },
+            {
+              "id": 238
+            },
+            {
+              "id": 236
+            },
+            {
+              "id": 536
+            },
+            {
+              "id": 514
+            },
+            {
+              "id": 507
+            },
+            {
+              "id": 508
+            },
+            {
+              "id": 636
+            },
+            {
+              "id": 614
+            },
+            {
+              "id": 607
+            },
+            {
+              "id": 608
+            }
+          ],
+          "place": {
+            "h": 6,
+            "w": 16,
+            "x": 0,
+            "y": 0
+          },
+          "source": "widgets/la-structure.slint"
+        },
+        {
+          "element": "list",
+          "label": "Key Mode",
+          "parameter": {
+            "id": 1
+          },
+          "place": {
+            "h": 2,
+            "w": 2,
+            "x": 0,
+            "y": 6
+          }
+        },
+        {
+          "element": "list",
+          "label": "Upper Structure",
+          "parameter": {
+            "id": 101
+          },
+          "place": {
+            "h": 2,
+            "w": 2,
+            "x": 2,
+            "y": 6
+          }
+        },
+        {
+          "element": "list",
+          "label": "Lower Structure",
+          "parameter": {
+            "id": 201
+          },
+          "place": {
+            "h": 2,
+            "w": 2,
+            "x": 4,
+            "y": 6
+          }
+        },
+        {
+          "element": "knob",
+          "label": "Upper P1 Cutoff",
+          "parameter": {
+            "id": 314
+          },
+          "place": {
+            "h": 2,
+            "w": 2,
+            "x": 6,
+            "y": 6
+          }
+        },
+        {
+          "element": "knob",
+          "label": "Upper P2 Cutoff",
+          "parameter": {
+            "id": 414
+          },
+          "place": {
+            "h": 2,
+            "w": 2,
+            "x": 8,
+            "y": 6
+          }
+        },
+        {
+          "element": "knob",
+          "label": "Tone Balance",
+          "parameter": {
+            "id": 15
+          },
+          "place": {
+            "h": 2,
+            "w": 2,
+            "x": 10,
+            "y": 6
+          }
+        },
+        {
+          "element": "knob",
+          "label": "Reverb Balance",
+          "parameter": {
+            "id": 13
+          },
+          "place": {
+            "h": 2,
+            "w": 2,
+            "x": 12,
+            "y": 6
+          }
+        },
+        {
+          "element": "knob",
+          "label": "Total Volume",
+          "parameter": {
+            "id": 14
+          },
+          "place": {
+            "h": 2,
+            "w": 2,
+            "x": 14,
+            "y": 6
+          }
+        }
+      ],
+      "id": "overview",
+      "title": "Overview"
+    },
+    {
+      "elements": [
+        {
           "element": "item-picker",
           "id": "model",
           "label": "PCM Bank",
@@ -4297,8 +4516,8 @@
       "rows": 8
     },
     "min": {
-      "height": 340,
-      "width": 640
+      "height": 540,
+      "width": 960
     },
     "mode": "full"
   },

@@ -1,0 +1,117 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+// Interactive LA 4-Partial Structure Overview (widget API 1):
+// Upper Tone (P1 + P2, Structure 1-7, Ring/Sum) & Lower Tone (P1 + P2) -> Tone Balance, Reverb & Out.
+import { OscairnWidget, Theme, Stop } from "@oscairn/widget-1.slint";
+import { Drag, Bar, ToneCard } from "parts.slint";
+
+export component LaStructure inherits OscairnWidget {
+    in property <[float]> values;
+    in property <[string]> texts;
+    in property <[int]> steps;
+    in property <int> focused: -1;
+    out property <[Stop]> stops: [
+        { x: 0.01, y: 0.14, w: 0.38, h: 0.28, label: "Upper P1 TVA Level", kind: "value", index: 9 },
+        { x: 0.01, y: 0.50, w: 0.38, h: 0.28, label: "Upper P2 TVA Level", kind: "value", index: 13 },
+        { x: 0.01, y: 0.80, w: 0.38, h: 0.15, label: "Upper Partial Balance", kind: "value", index: 7 },
+        { x: 0.41, y: 0.14, w: 0.38, h: 0.28, label: "Lower P1 TVA Level", kind: "value", index: 21 },
+        { x: 0.41, y: 0.50, w: 0.38, h: 0.28, label: "Lower P2 TVA Level", kind: "value", index: 25 },
+        { x: 0.41, y: 0.80, w: 0.38, h: 0.15, label: "Lower Partial Balance", kind: "value", index: 19 },
+        { x: 0.81, y: 0.06, w: 0.18, h: 0.28, label: "Tone Balance", kind: "value", index: 1 },
+        { x: 0.81, y: 0.36, w: 0.18, h: 0.28, label: "Reverb Balance", kind: "value", index: 3 },
+        { x: 0.81, y: 0.66, w: 0.18, h: 0.28, label: "Total Volume", kind: "value", index: 4 }
+    ];
+    callback select(int); callback begin(int); callback set(int, float); callback end(int);
+
+    property <bool> compact: root.width < 700px || root.height < 270px;
+    property <bool> tight: root.width < 460px || root.height < 185px;
+    property <length> pad: compact ? 6px : 10px;
+    property <length> top: pad + (compact ? 0px : 24px);
+    property <length> bh: max(80px, root.height - top - pad);
+    property <length> bw: max(200px, root.width - 2 * pad);
+    property <length> gap: compact ? 6px : 10px;
+    property <length> uw: max(160px, bw - 2 * gap);
+    property <length> f1: tight ? max(9px, Theme.small * 0.74) : (compact ? max(10px, Theme.small * 0.82) : Theme.small * 0.92);
+    property <length> f0: tight ? max(8px, Theme.small * 0.66) : (compact ? max(9px, Theme.small * 0.72) : Theme.small * 0.80);
+
+    property <length> tw: uw * 0.405;
+    property <length> ow: uw * 0.19;
+    property <length> ux: pad;
+    property <length> lx: ux + tw + gap;
+    property <length> ox: lx + tw + gap;
+
+    Rectangle { width: 100%; height: 100%; background: Theme.background; border-radius: Theme.radius; border-width: Theme.hair; border-color: Theme.border.with-alpha(0.6); }
+
+    // Desktop status strip
+    Rectangle {
+        visible: !root.compact; x: root.pad; y: 4px; width: root.bw; height: 20px;
+        Rectangle {
+            x: 0; y: 1px; width: 104px; height: 18px; background: Theme.accent; border-radius: 3px;
+            Text { width: 100%; height: 100%; text: "org.oscairn.la"; color: Theme.on-accent; font-size: root.f0; font-weight: 700; horizontal-alignment: center; vertical-alignment: center; }
+        }
+        Rectangle {
+            x: 112px; y: 1px; width: 220px; height: 18px; background: Theme.positive.with-alpha(0.18); border-width: Theme.hair; border-color: Theme.positive.with-alpha(0.5); border-radius: 3px;
+            Text { width: 100%; height: 100%; text: root.texts[0] + " · " + root.texts[2]; color: Theme.positive; font-size: root.f0; font-weight: 600; horizontal-alignment: center; vertical-alignment: center; }
+        }
+        Text { x: parent.width - 180px; width: 180px; height: 20px; text: "Drag any block to adjust"; color: Theme.muted; font-size: root.f0; horizontal-alignment: right; vertical-alignment: center; }
+    }
+
+    // Upper Tone (Partials 1 & 2)
+    ToneCard {
+        x: root.ux; y: root.top; width: root.tw; height: root.bh;
+        title: "UPPER"; struct-text: root.texts[5]; struct-val: root.values[5];
+        mute-val: root.values[6]; bal-val: root.values[7]; bal-text: root.texts[7];
+        chorus-val: root.values[8]; chorus-text: root.texts[8];
+        p1-lvl: root.values[9]; p1-lvl-text: root.texts[9]; p1-cut: root.values[10];
+        p1-wave-text: root.texts[11]; p1-pcm-text: root.texts[12];
+        p2-lvl: root.values[13]; p2-lvl-text: root.texts[13]; p2-cut: root.values[14];
+        p2-wave-text: root.texts[15]; p2-pcm-text: root.texts[16];
+        accent: Theme.accent; col-p1: Theme.accent; col-p2: Theme.operators[1];
+        compact: root.compact; tight: root.tight; f0: root.f0; f1: root.f1;
+        focused: root.focused; stop-base: 0;
+        drag-p1-hit => { root.select(0); root.begin(9); } drag-p1-move(v) => { root.set(9, v); } drag-p1-done => { root.end(9); }
+        drag-p2-hit => { root.select(1); root.begin(13); } drag-p2-move(v) => { root.set(13, v); } drag-p2-done => { root.end(13); }
+        drag-bal-hit => { root.select(2); root.begin(7); } drag-bal-move(v) => { root.set(7, v); } drag-bal-done => { root.end(7); }
+    }
+
+    // Lower Tone (Partials 3 & 4)
+    ToneCard {
+        x: root.lx; y: root.top; width: root.tw; height: root.bh;
+        title: "LOWER"; struct-text: root.texts[17]; struct-val: root.values[17];
+        mute-val: root.values[18]; bal-val: root.values[19]; bal-text: root.texts[19];
+        chorus-val: root.values[20]; chorus-text: root.texts[20];
+        p1-lvl: root.values[21]; p1-lvl-text: root.texts[21]; p1-cut: root.values[22];
+        p1-wave-text: root.texts[23]; p1-pcm-text: root.texts[24];
+        p2-lvl: root.values[25]; p2-lvl-text: root.texts[25]; p2-cut: root.values[26];
+        p2-wave-text: root.texts[27]; p2-pcm-text: root.texts[28];
+        accent: Theme.positive; col-p1: Theme.positive; col-p2: Theme.operators[2];
+        compact: root.compact; tight: root.tight; f0: root.f0; f1: root.f1;
+        focused: root.focused; stop-base: 3;
+        drag-p1-hit => { root.select(3); root.begin(21); } drag-p1-move(v) => { root.set(21, v); } drag-p1-done => { root.end(21); }
+        drag-p2-hit => { root.select(4); root.begin(25); } drag-p2-move(v) => { root.set(25, v); } drag-p2-done => { root.end(25); }
+        drag-bal-hit => { root.select(5); root.begin(19); } drag-bal-move(v) => { root.set(19, v); } drag-bal-done => { root.end(19); }
+    }
+
+    // Patch Mix, Reverb & Output
+    Rectangle {
+        property <length> mp: root.compact ? 5px : 7px;
+        property <length> ch: max(24px, (root.bh - 4 * mp) / 3);
+        x: root.ox; y: root.top; width: root.ow; height: root.bh;
+        background: Theme.surface; border-radius: 4px; clip: true;
+        border-width: (root.focused >= 6 && root.focused <= 8) ? Theme.stroke : Theme.hair;
+        border-color: (root.focused >= 6 && root.focused <= 8) ? Theme.focus : Theme.border;
+
+        for m in 3: Rectangle {
+            property <int> pi: m == 0 ? 1 : (m == 1 ? 3 : 4);
+            property <color> mc: m == 0 ? Theme.accent : (m == 1 ? Theme.operators[3] : Theme.positive);
+            x: mp; y: mp + m * (ch + mp); width: max(20px, root.ow - 2 * mp); height: ch;
+            background: Theme.raised; border-radius: 3px; clip: true;
+            border-width: root.focused == (6 + m) ? Theme.stroke : Theme.hair;
+            border-color: root.focused == (6 + m) ? Theme.focus : mc.with-alpha(0.6);
+            Rectangle { x: 0; y: 0; width: 100%; height: 2px; background: mc; }
+            Text { x: 4px; y: 4px; width: parent.width - 8px; height: root.f0 + 3px; text: m == 0 ? "U / L BAL" : (m == 1 ? "REVERB" : "VOLUME"); color: mc; font-size: root.f0; font-weight: 700; vertical-alignment: center; }
+            Text { x: 4px; y: root.f0 + 9px; width: parent.width - 8px; height: root.f1 + 3px; text: root.texts[pi]; color: Theme.ink; font-size: root.f0; font-weight: 700; vertical-alignment: center; }
+            Bar { x: 4px; y: parent.height - 8px; width: max(10px, parent.width - 8px); height: 4px; val: root.values[pi]; fill: mc; track: Theme.background; }
+            Drag { val: root.values[pi]; hit => { root.select(6 + m); root.begin(pi); } moved-to(v) => { root.set(pi, v); } done => { root.end(pi); } }
+        }
+    }
+}

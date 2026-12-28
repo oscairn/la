@@ -691,24 +691,103 @@ fn generated(path: &str, text: &str) {
     assert!(read(path).replace("\r\n", "\n") == text, "{path} is not what the parameter table makes: run LA_BLESS=1 cargo test");
 }
 
+/// Parameters bound to the 4-partial structure overview widget (`widgets/la-structure.slint`).
+fn overview_widget_params() -> Vec<Value> {
+    [
+        Section::Patch.id(g::KEY_MODE),
+        Section::Patch.id(g::TONE_BALANCE),
+        Section::Patch.id(g::REVERB_TYPE),
+        Section::Patch.id(g::REVERB_BALANCE),
+        Section::Patch.id(g::TOTAL_VOLUME),
+        Section::Tone(0).id(t::STRUCTURE),
+        Section::Tone(0).id(t::PARTIAL_MUTE),
+        Section::Tone(0).id(t::PARTIAL_BALANCE),
+        Section::Tone(0).id(t::CHORUS_BALANCE),
+        Section::Partial(0, 0).id(p::LEVEL),
+        Section::Partial(0, 0).id(p::CUTOFF),
+        Section::Partial(0, 0).id(p::WAVEFORM),
+        Section::Partial(0, 0).id(p::PCM_WAVE),
+        Section::Partial(0, 1).id(p::LEVEL),
+        Section::Partial(0, 1).id(p::CUTOFF),
+        Section::Partial(0, 1).id(p::WAVEFORM),
+        Section::Partial(0, 1).id(p::PCM_WAVE),
+        Section::Tone(1).id(t::STRUCTURE),
+        Section::Tone(1).id(t::PARTIAL_MUTE),
+        Section::Tone(1).id(t::PARTIAL_BALANCE),
+        Section::Tone(1).id(t::CHORUS_BALANCE),
+        Section::Partial(1, 0).id(p::LEVEL),
+        Section::Partial(1, 0).id(p::CUTOFF),
+        Section::Partial(1, 0).id(p::WAVEFORM),
+        Section::Partial(1, 0).id(p::PCM_WAVE),
+        Section::Partial(1, 1).id(p::LEVEL),
+        Section::Partial(1, 1).id(p::CUTOFF),
+        Section::Partial(1, 1).id(p::WAVEFORM),
+        Section::Partial(1, 1).id(p::PCM_WAVE),
+    ]
+    .into_iter()
+    .map(|id| json!({ "id": id }))
+    .collect()
+}
+
+/// Overview page with the interactive 4-partial LA structure widget and quick performance controls.
+fn overview_page(compact: bool) -> Value {
+    let widget = json!({
+        "element": "widget",
+        "label": "LA Structure",
+        "source": "widgets/la-structure.slint",
+        "component": "LaStructure",
+        "api": 1,
+        "parameters": overview_widget_params(),
+        "fallback": { "element": "list", "label": "Upper Structure", "parameter": { "id": Section::Tone(0).id(t::STRUCTURE) } },
+        "place": if compact { json!({ "x": 0, "y": 0, "w": 12, "h": 5 }) } else { json!({ "x": 0, "y": 0, "w": 16, "h": 6 }) }
+    });
+    let mut elements = vec![widget];
+    if compact {
+        elements.extend([
+            json!({ "element": "list", "label": "Upper Struct", "parameter": { "id": Section::Tone(0).id(t::STRUCTURE) }, "place": { "x": 0, "y": 5, "w": 3, "h": 1 } }),
+            json!({ "element": "list", "label": "Lower Struct", "parameter": { "id": Section::Tone(1).id(t::STRUCTURE) }, "place": { "x": 3, "y": 5, "w": 3, "h": 1 } }),
+            json!({ "element": "knob", "label": "Tone Bal", "parameter": { "id": Section::Patch.id(g::TONE_BALANCE) }, "place": { "x": 6, "y": 5, "w": 3, "h": 1 } }),
+            json!({ "element": "knob", "label": "Reverb Bal", "parameter": { "id": Section::Patch.id(g::REVERB_BALANCE) }, "place": { "x": 9, "y": 5, "w": 3, "h": 1 } }),
+        ]);
+    } else {
+        elements.extend([
+            json!({ "element": "list", "label": "Key Mode", "parameter": { "id": Section::Patch.id(g::KEY_MODE) }, "place": { "x": 0, "y": 6, "w": 2, "h": 2 } }),
+            json!({ "element": "list", "label": "Upper Structure", "parameter": { "id": Section::Tone(0).id(t::STRUCTURE) }, "place": { "x": 2, "y": 6, "w": 2, "h": 2 } }),
+            json!({ "element": "list", "label": "Lower Structure", "parameter": { "id": Section::Tone(1).id(t::STRUCTURE) }, "place": { "x": 4, "y": 6, "w": 2, "h": 2 } }),
+            json!({ "element": "knob", "label": "Upper P1 Cutoff", "parameter": { "id": Section::Partial(0, 0).id(p::CUTOFF) }, "place": { "x": 6, "y": 6, "w": 2, "h": 2 } }),
+            json!({ "element": "knob", "label": "Upper P2 Cutoff", "parameter": { "id": Section::Partial(0, 1).id(p::CUTOFF) }, "place": { "x": 8, "y": 6, "w": 2, "h": 2 } }),
+            json!({ "element": "knob", "label": "Tone Balance", "parameter": { "id": Section::Patch.id(g::TONE_BALANCE) }, "place": { "x": 10, "y": 6, "w": 2, "h": 2 } }),
+            json!({ "element": "knob", "label": "Reverb Balance", "parameter": { "id": Section::Patch.id(g::REVERB_BALANCE) }, "place": { "x": 12, "y": 6, "w": 2, "h": 2 } }),
+            json!({ "element": "knob", "label": "Total Volume", "parameter": { "id": Section::Patch.id(g::TOTAL_VOLUME) }, "place": { "x": 14, "y": 6, "w": 2, "h": 2 } }),
+        ]);
+    }
+    json!({ "id": "overview", "title": "Overview", "elements": elements })
+}
+
 /// The pages of a section, its values split by block: each page's title, id and the values' places in its table.
-fn pages(section: Section, id: &str) -> Vec<(&'static str, String, std::ops::Range<usize>)> {
-    let parts: Vec<(&str, std::ops::Range<usize>)> = match section {
-        Section::Patch => vec![("Patch", 0..g::DIGITAL + 1)],
-        Section::Tone(_) => vec![("Pitch & LFO", 0..t::LOW_FREQ), ("EQ, Chorus & Mix", t::LOW_FREQ..t::PARTIAL_BALANCE + 1)],
-        Section::Partial(..) => vec![("WG", 0..p::CUTOFF), ("TVF", p::CUTOFF..p::LEVEL), ("TVA", p::LEVEL..p::TVA_AFTERTOUCH + 1)],
+fn pages(section: Section, id: &str, compact: bool) -> Vec<(&'static str, String, std::ops::Range<usize>)> {
+    let parts: Vec<(&str, std::ops::Range<usize>)> = match (section, compact) {
+        (Section::Patch, false) => vec![("Patch", 0..g::DIGITAL + 1)],
+        (Section::Patch, true) => vec![("Main", 0..g::REVERB_TYPE), ("FX & Out", g::REVERB_TYPE..g::DIGITAL + 1)],
+        (Section::Tone(_), false) => vec![("Pitch & LFO", 0..t::LOW_FREQ), ("EQ, Chorus & Mix", t::LOW_FREQ..t::PARTIAL_BALANCE + 1)],
+        (Section::Tone(_), true) => {
+            vec![("Pitch", 0..t::LFO1_WAVE), ("LFO 1-3", t::LFO1_WAVE..t::LOW_FREQ), ("EQ & Chorus", t::LOW_FREQ..t::PARTIAL_BALANCE + 1)]
+        }
+        (Section::Partial(..), _) => vec![("WG", 0..p::CUTOFF), ("TVF", p::CUTOFF..p::LEVEL), ("TVA", p::LEVEL..p::TVA_AFTERTOUCH + 1)],
     };
     parts.into_iter().map(|(title, range)| (title, format!("{id}-{}", title.split(' ').next().unwrap().to_lowercase()), range)).collect()
 }
 
-/// A page of a section's values, in cells of 2 by 2 on the grid of 16 by 8; the bank's picker first on the patch's.
-fn page(section: Section, title: &str, id: &str, range: std::ops::Range<usize>) -> Value {
+/// A page of a section's values: full uses 2x2 cells on 16x8; compact uses 3x1 cells on 12x6 (4 per row) for 800x480.
+fn page(section: Section, title: &str, id: &str, range: std::ops::Range<usize>, compact: bool, with_picker: bool) -> Value {
     let mut elements = Vec::new();
-    if section == Section::Patch {
+    if with_picker {
+        let place = if compact { json!({ "x": 0, "y": 0, "w": 6, "h": 1 }) } else { json!({ "x": 0, "y": 0, "w": 4, "h": 2 }) };
         elements.push(json!({ "element": "item-picker", "id": PICKER, "type": item::TYPE, "label": "PCM Bank", "none": "Oscairn",
-                              "maxVersion": item::VERSION, "place": { "x": 0, "y": 0, "w": 4, "h": 2 } }));
+                              "maxVersion": item::VERSION, "place": place }));
     }
     let mut cell = elements.len() * 2;
+    let (per_row, cw, ch, max_cells) = if compact { (4, 3, 1, 24) } else { (8, 2, 2, 32) };
     for i in range {
         let spec = section.table()[i];
         let kind = if spec.labels.is_empty() {
@@ -718,7 +797,7 @@ fn page(section: Section, title: &str, id: &str, range: std::ops::Range<usize>) 
         } else {
             "list"
         };
-        let place = json!({ "x": 2 * (cell % 8), "y": 2 * (cell / 8), "w": 2, "h": 2 });
+        let place = json!({ "x": cw * (cell % per_row), "y": ch * (cell / per_row), "w": cw, "h": ch });
         let mut el = json!({ "element": kind, "label": spec.name, "parameter": { "id": section.id(i) }, "place": place });
         if section == Section::Patch {
             if matches!(i, g::CHASE_MODE | g::CHASE_LEVEL | g::CHASE_TIME) {
@@ -730,14 +809,20 @@ fn page(section: Section, title: &str, id: &str, range: std::ops::Range<usize>) 
         elements.push(el);
         cell += 1;
     }
-    assert!(cell <= 32, "{title} has more than a page holds");
+    assert!(cell <= max_cells, "{title} has {cell} cells, more than {max_cells}");
     json!({ "id": id, "title": title, "elements": elements })
 }
 
-/// The layout (version 2, RFC 0051): the patch's page, then a page of pages for each tone: its common values and its
-/// two partials, each in pages by block.
-fn layout() -> String {
-    let mut top = vec![page(Section::Patch, "Patch", "patch", 0..g::DIGITAL + 1)];
+/// The layout (version 2, RFC 0051): Overview (4-partial structure), Patch, and Upper/Lower tones with nested pages.
+fn build_layout(compact: bool) -> String {
+    let patch_page = if compact {
+        let leaves: Vec<Value> =
+            pages(Section::Patch, "patch", true).into_iter().enumerate().map(|(idx, (t, pid, r))| page(Section::Patch, t, &pid, r, true, idx == 0)).collect();
+        json!({ "id": "patch", "title": "Patch", "pages": leaves })
+    } else {
+        page(Section::Patch, "Patch", "patch", 0..g::DIGITAL + 1, false, true)
+    };
+    let mut top = vec![overview_page(compact), patch_page];
     for (tone, name) in [(0, "Upper"), (1, "Lower")] {
         let id = name.to_lowercase();
         let mut kids = vec![];
@@ -746,40 +831,87 @@ fn layout() -> String {
             (Section::Partial(tone, 0), "Partial 1", format!("{id}-p1")),
             (Section::Partial(tone, 1), "Partial 2", format!("{id}-p2")),
         ] {
-            let leaves: Vec<Value> = pages(section, &sid).into_iter().map(|(t, pid, r)| page(section, t, &pid, r)).collect();
+            let leaves: Vec<Value> = pages(section, &sid, compact).into_iter().map(|(t, pid, r)| page(section, t, &pid, r, compact, false)).collect();
             kids.push(json!({ "id": sid, "title": title, "pages": leaves }));
         }
         top.push(json!({ "id": id, "title": name, "pages": kids }));
     }
-    let doc = json!({ "format": "oscairn.layout", "version": 2, "screen": { "mode": "full", "min": { "width": 640, "height": 340 }, "grid": { "columns": 16, "rows": 8 } },
-                      "pages": top });
+    let screen = if compact {
+        json!({ "mode": "compact", "min": { "width": 480, "height": 270 }, "grid": { "columns": 12, "rows": 6 } })
+    } else {
+        json!({ "mode": "full", "min": { "width": 960, "height": 540 }, "grid": { "columns": 16, "rows": 8 } })
+    };
+    let doc = json!({ "format": "oscairn.layout", "version": 2, "screen": screen, "pages": top });
     serde_json::to_string_pretty(&doc).unwrap() + "\n"
+}
+
+/// Every leaf page under a page tree.
+fn leaf_pages(page: &Value) -> Vec<&Value> {
+    match page["pages"].as_array() {
+        Some(kids) => kids.iter().flat_map(leaf_pages).collect(),
+        None => vec![page],
+    }
 }
 
 /// Every element of a page and the pages under it.
 fn elements(page: &Value) -> Vec<&Value> {
-    match page["pages"].as_array() {
-        Some(kids) => kids.iter().flat_map(elements).collect(),
-        None => page["elements"].as_array().unwrap().iter().collect(),
-    }
+    leaf_pages(page).into_iter().flat_map(|p| p["elements"].as_array().unwrap()).collect()
 }
 
 /// By the host's own reader, which is what refuses a layout at install.
 #[test]
 fn the_layout_passes_the_hosts_check_and_shows_every_parameter() {
-    let text = layout();
+    let text = build_layout(false);
+    let compact_text = build_layout(true);
     generated("Layouts/la.json", &text);
+    generated("Layouts/la-compact.json", &compact_text);
+
     let of = |p: &Param| oscairn_layout::Param { id: p.id, name: p.name.into(), module: p.module.into(), stepped: p.is_stepped(), ..Default::default() };
     let params: Vec<_> = La::PARAMS.iter().map(of).collect();
     oscairn_layout::check(text.as_bytes(), "la.json", &params).unwrap();
-    let layout: Value = serde_json::from_str(&text).unwrap();
-    let elements: Vec<&Value> = layout["pages"].as_array().unwrap().iter().flat_map(elements).collect();
-    let mut shown: Vec<u64> = elements.iter().filter_map(|e| e["parameter"]["id"].as_u64()).collect();
-    shown.sort_unstable();
+    oscairn_layout::check(compact_text.as_bytes(), "la-compact.json", &params).unwrap();
+    let drawn = oscairn_layout::read(text.as_bytes(), "la.json", &params).unwrap();
+    let compact_drawn = oscairn_layout::read(compact_text.as_bytes(), "la-compact.json", &params).unwrap();
+
+    // Desktop 1280x800 picks full; FANTOM-07 800x480 picks compact.
+    let pair = [drawn, compact_drawn];
+    assert_eq!(oscairn_layout::pick(&pair, 1200.0, 680.0), Some(0));
+    assert_eq!(oscairn_layout::pick(&pair, 760.0, 360.0), Some(1));
+
+    // Widget files referenced by both layouts exist and fit within the 16 KiB per-file limit.
+    let layouts_dir = Path::new(ROOT).join("Layouts");
+    for rel in ["widgets/la-structure.slint", "widgets/parts.slint"] {
+        let widget_path = oscairn_layout::widget_file(&layouts_dir, rel).unwrap();
+        let widget_bytes = std::fs::read(&widget_path).unwrap();
+        assert!(widget_bytes.len() <= 16_384, "{rel} is {} bytes", widget_bytes.len());
+    }
+
     let mut ids: Vec<u64> = La::PARAMS.iter().map(|p| u64::from(p.id)).collect();
     ids.sort_unstable();
-    assert_eq!(shown, ids, "each parameter once");
-    assert_eq!(elements.iter().filter(|e| e["element"] == "item-picker").count(), 1);
+    for (name, src) in [("la.json", &text), ("la-compact.json", &compact_text)] {
+        let layout: Value = serde_json::from_str(src).unwrap();
+        let top = layout["pages"].as_array().unwrap();
+        // Pages after Overview expose every parameter exactly once, with one PCM bank picker.
+        let param_elements: Vec<&Value> = top[1..].iter().flat_map(elements).collect();
+        let mut shown: Vec<u64> = param_elements.iter().filter_map(|e| e["parameter"]["id"].as_u64()).collect();
+        shown.sort_unstable();
+        assert_eq!(shown, ids, "{name}: each parameter once");
+        assert_eq!(param_elements.iter().filter(|e| e["element"] == "item-picker").count(), 1, "{name}");
+
+        let cols = layout["screen"]["grid"]["columns"].as_u64().unwrap();
+        let rows = layout["screen"]["grid"]["rows"].as_u64().unwrap();
+        for leaf in top.iter().flat_map(leaf_pages) {
+            let places: Vec<[u64; 4]> =
+                leaf["elements"].as_array().unwrap().iter().map(|e| ["x", "y", "w", "h"].map(|k| e["place"][k].as_u64().unwrap())).collect();
+            for (i, a) in places.iter().enumerate() {
+                assert!(a[0] + a[2] <= cols && a[1] + a[3] <= rows, "{name} {}: {a:?} exceeds {cols}x{rows}", leaf["title"]);
+                for b in &places[..i] {
+                    let apart = |k: usize| a[k] + a[k + 2] <= b[k] || b[k] + b[k + 2] <= a[k];
+                    assert!(apart(0) || apart(1), "{name} {}: {a:?} and {b:?} overlap", leaf["title"]);
+                }
+            }
+        }
+    }
 }
 
 /// Every parameter, documented from the table itself.
