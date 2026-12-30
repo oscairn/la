@@ -248,8 +248,8 @@ impl Voice {
         }
         for (k, is_pcm) in pcm.into_iter().enumerate() {
             let v = |i| patch.partial(s.tone, k, i);
-            let kf_i = v(p::KEYFOLLOW) as usize;
-            let kf = KEYFOLLOW[kf_i.min(16)];
+            let kf_i = (v(p::KEYFOLLOW) as usize).min(16);
+            let kf = KEYFOLLOW[kf_i];
             let stretch = if kf_i >= 15 { STRETCH[kf_i - 15] * (key - 60.0) * 0.01 } else { 0.0 };
             let pitch = 60.0 + (key - 60.0) * kf + stretch + (v(p::COARSE) - 36.0) + v(p::FINE) * 0.01 - 69.0;
             let tvf_kf = KEYFOLLOW[(v(p::TVF_KEYFOLLOW) as usize).min(14)];
@@ -336,6 +336,9 @@ impl Voice {
     /// Adds `out.len()` (at most [`CHUNK`]) samples into `out`; true when it is over.
     pub fn render(&mut self, out: &mut [f32], patch: &Patch, bank: &Bank, c: &Controls, rate: f32) -> bool {
         let n = out.len();
+        if n == 0 {
+            return false;
+        }
         let seconds = n as f32 / rate;
         let tone = |i| patch.tone(self.tone, i);
         // The LFOs: the tone's, or this note's own for a key-synced LFO1.
@@ -385,15 +388,19 @@ impl Voice {
             } else {
                 let dt = 440.0 * exp2(semis / 12.0) / rate;
                 let (lfo, sign) = select(v(p::PW_LFO));
-                let pw = (part.pulse + sign * lfos[lfo] * v(p::PW_LFO_DEPTH) * 0.5 + c.aftertouch * v(p::PW_AFTERTOUCH) / 7.0 * 50.0).clamp(0.0, 100.0);
+                let pw_raw = part.pulse + sign * lfos[lfo] * v(p::PW_LFO_DEPTH) * 0.5 + c.aftertouch * v(p::PW_AFTERTOUCH) / 7.0 * 50.0;
+                let pw = if pw_raw.is_finite() { pw_raw.clamp(0.0, 100.0) } else { 0.0 };
                 let saw = v(p::WAVEFORM) >= 1.0;
                 // Pulse width narrows the square from half the cycle and the sawtooth from the whole of it.
                 let width = if saw { 1.0 - 0.0096 * pw } else { 0.5 - 0.0048 * pw };
                 let env = part.tvf.tick(&part.tvf_shape, rate, n);
                 let (lfo, sign) = select(v(p::TVF_LFO));
-                let steps = part.cutoff + env * part.depth + sign * lfos[lfo] * v(p::TVF_LFO_DEPTH) * 0.2 + c.aftertouch * v(p::TVF_AFTERTOUCH) / 7.0 * 20.0;
-                let g = ladder_g(20.0 * exp2(steps.clamp(0.0, 110.0) * CUTOFF_OCTAVE), rate);
-                let feedback = 3.9 * v(p::RESONANCE) / 30.0;
+                let steps_raw =
+                    part.cutoff + env * part.depth + sign * lfos[lfo] * v(p::TVF_LFO_DEPTH) * 0.2 + c.aftertouch * v(p::TVF_AFTERTOUCH) / 7.0 * 20.0;
+                let steps = if steps_raw.is_finite() { steps_raw.clamp(0.0, 110.0) } else { 55.0 };
+                let g = ladder_g(20.0 * exp2(steps * CUTOFF_OCTAVE), rate);
+                let res = v(p::RESONANCE);
+                let feedback = 3.9 * if res.is_finite() { res.clamp(0.0, 30.0) } else { 0.0 } / 30.0;
                 // The feedback takes level away from the pass band; this gives some of it back.
                 let makeup = 1.0 + 0.5 * feedback;
                 part.osc.run(saw, dt, width, &mut buf[..n]);

@@ -316,7 +316,8 @@ impl Play {
             return;
         };
         let c = usize::from(channels);
-        let advance = (self.step * ratio).clamp(0.0, MAX_STEP);
+        let raw_advance = self.step * ratio;
+        let advance = if raw_advance.is_finite() { raw_advance.clamp(0.0, MAX_STEP) } else { 0.0 };
         for (n, x) in out.iter_mut().enumerate() {
             if !self.looped && self.frame + 1 >= self.end {
                 self.active = false;

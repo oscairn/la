@@ -131,6 +131,16 @@ const REVERBS: [(f32, f32, f32, f32); 16] = [
     (1.0, 0.35, 0.3, 0.0),
 ];
 
+/// Clamps `v` into `[lo, hi]`, returning `fallback` when `v` is NaN or infinite.
+#[inline]
+fn finite_clamp(v: f32, lo: f32, hi: f32, fallback: f32) -> f32 {
+    if v.is_finite() {
+        v.clamp(lo, hi)
+    } else {
+        fallback
+    }
+}
+
 /// Clamps a sample rate into the valid operating range, falling back to 48 kHz for non-finite or non-positive values.
 fn safe_rate(rate: f32) -> f32 {
     if rate.is_finite() && rate > 0.0 {
@@ -255,7 +265,7 @@ impl Engine {
     /// `ended` is given each note that is over: here those replaced.
     pub fn note_on(&mut self, note: Note, velocity: f32, mut ended: impl FnMut(Note)) {
         let key = note.key.clamp(0, 127);
-        let vel = velocity.clamp(0.0, 1.0);
+        let vel = finite_clamp(velocity, 0.0, 1.0, 0.0);
         if self.keys_down.iter().all(Option::is_none) {
             // An LFO synced "On" starts again at the first key down.
             for (tone, lfos) in self.lfos.iter_mut().enumerate() {
@@ -419,17 +429,17 @@ impl Engine {
 
     /// The bender, -1 to 1.
     pub fn pitch_bend(&mut self, bend: f32) {
-        self.bend = bend.clamp(-1.0, 1.0);
+        self.bend = finite_clamp(bend, -1.0, 1.0, 0.0);
     }
 
     /// The modulation lever (CC 1), 0 to 1.
     pub fn lever(&mut self, value: f32) {
-        self.lever = value.clamp(0.0, 1.0);
+        self.lever = finite_clamp(value, 0.0, 1.0, 0.0);
     }
 
     /// Channel aftertouch, 0 to 1.
     pub fn aftertouch(&mut self, value: f32) {
-        self.aftertouch = value.clamp(0.0, 1.0);
+        self.aftertouch = finite_clamp(value, 0.0, 1.0, 0.0);
     }
 
     /// Every voice sounding (fading included): its note and loudness.
@@ -475,8 +485,10 @@ impl Engine {
         let rate = self.rate;
         self.limit(self.polyphony());
         // A voice's two partials can each reach full scale: 12 dB of room keeps a chord of eight below it.
-        let gain = 0.25 * libm::powf(self.patch.patch(g::TOTAL_VOLUME) * 0.01, 2.0) * libm::powf(10.0, self.patch.patch(g::LEVEL) / 20.0);
-        let balance = self.patch.patch(g::TONE_BALANCE);
+        let vol = finite_clamp(self.patch.patch(g::TOTAL_VOLUME), 0.0, 100.0, 80.0);
+        let lvl = finite_clamp(self.patch.patch(g::LEVEL), -48.0, 12.0, 0.0);
+        let gain = 0.25 * libm::powf(vol * 0.01, 2.0) * libm::powf(10.0, lvl / 20.0);
+        let balance = finite_clamp(self.patch.patch(g::TONE_BALANCE), 0.0, 100.0, 50.0);
         let tone_gain = [((100.0 - balance) / 50.0).min(1.0), (balance / 50.0).min(1.0)];
         let (reverb, echo) = self.reverb_settings();
         self.reverb.set_size(reverb.size, reverb.decay, rate);
@@ -496,7 +508,8 @@ impl Engine {
             self.eq[tone][0].retune(low);
             self.eq[tone][1].retune(high);
         }
-        for (left, right) in left.chunks_mut(CHUNK).zip(right.chunks_mut(CHUNK)) {
+        let frames = left.len().min(right.len());
+        for (left, right) in left[..frames].chunks_mut(CHUNK).zip(right[..frames].chunks_mut(CHUNK)) {
             let n = left.len();
             self.chase(n as f32, &mut ended);
             let seconds = n as f32 / rate;
@@ -560,8 +573,10 @@ impl Engine {
                 if digital {
                     (l2, r2) = self.digital.run(l2, r2, digital_coef, rate);
                 }
-                l = if l2.is_finite() { l2 * self.gain } else { 0.0 };
-                r = if r2.is_finite() { r2 * self.gain } else { 0.0 };
+                let out_l = l2 * self.gain;
+                let out_r = r2 * self.gain;
+                l = if out_l.is_finite() { out_l } else { 0.0 };
+                r = if out_r.is_finite() { out_r } else { 0.0 };
                 left[i] = l;
                 right[i] = r;
                 self.silent = if l.abs().max(r.abs()) > 1.0e-5 { 0 } else { self.silent.saturating_add(1) };
@@ -769,5 +784,47 @@ mod tests {
             assert!(rms(tail) > 0.01, "it sounds");
             assert!(mean.abs() < 0.002, "offset {mean} of rms {}", rms(tail));
         }
+    }
+
+    #[test]
+    fn out_of_range_keyfollow_and_mismatched_buffers_never_panic() {
+        let mut e = Engine::new(48_000.0);
+        let mut p = Patch::default();
+        p.values[Section::Partial(0, 0).start() + params::p::KEYFOLLOW] = 99.0;
+        p.values[Section::Partial(0, 1).start() + params::p::KEYFOLLOW] = f32::INFINITY;
+        p.values[Section::Partial(0, 0).start() + params::p::RESONANCE] = 100.0;
+        e.set(&p);
+        e.note_on(note(60), 0.8, |_| {});
+        let mut left = vec![0.0f32; 32];
+        let mut right = vec![0.0f32; 10];
+        e.render(&mut left, &mut right, |_| {});
+        assert!(left[..10].iter().chain(right.iter()).all(|x| x.is_finite()));
+        e.render(&mut [], &mut [], |_| {});
+    }
+
+    #[test]
+    fn non_finite_inputs_and_all_sample_rates_and_block_sizes_stay_finite() {
+        for rate in [8_000.0, 44_100.0, 48_000.0, 88_200.0, 96_000.0, 192_000.0, 384_000.0] {
+            let mut e = Engine::new(rate);
+            let mut p = Patch::default();
+            p.values[Section::Partial(0, 0).start() + params::p::RESONANCE] = 30.0;
+            p.values[Section::Partial(0, 0).start() + params::p::CUTOFF] = 100.0;
+            p.values[g::DIGITAL] = 1.0;
+            e.set(&p);
+            e.note_on(note(60), 0.9, |_| {});
+            for frames in [0usize, 1, 16, 4096] {
+                let (mut l, mut r) = (vec![0.0f32; frames], vec![0.0f32; frames]);
+                e.render(&mut l, &mut r, |_| {});
+                assert!(l.iter().chain(r.iter()).all(|x| x.is_finite() && x.abs() < 20.0), "rate={rate} frames={frames}");
+            }
+        }
+        let mut e = Engine::new(f32::NAN);
+        e.note_on(note(60), f32::NAN, |_| {});
+        e.pitch_bend(f32::NAN);
+        e.lever(f32::INFINITY);
+        e.aftertouch(f32::NEG_INFINITY);
+        let (mut l, mut r) = ([0.0f32; 64], [0.0f32; 64]);
+        e.render(&mut l, &mut r, |_| {});
+        assert!(l.iter().chain(r.iter()).all(|x| x.is_finite()));
     }
 }

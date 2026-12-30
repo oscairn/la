@@ -128,7 +128,7 @@ impl Plugin for La {
             Event::Midi { data: [status, controller, value], .. } if status & 0xf0 == 0xb0 => {
                 let channel = core_note(Note { channel: i16::from(status & 0x0f), ..Note::ANY });
                 match controller {
-                    1 => engine.lever(f32::from(value) / 127.0),
+                    1 => engine.lever(f32::from(value & 0x7f) / 127.0),
                     64 => engine.pedal(value >= 64),
                     120 => engine.choke(channel),
                     121 => {
