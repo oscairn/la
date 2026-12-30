@@ -177,7 +177,8 @@ impl Osc {
     /// the first, not from the one before, so the samples do not wait on each other (over thousands of samples it
     /// would lose precision).
     pub fn run(&mut self, saw: bool, dt: f32, width: f32, out: &mut [f32]) {
-        let dt = dt.clamp(1.0e-7, 0.45);
+        let dt = if dt.is_finite() { dt.clamp(1.0e-7, 0.45) } else { 1.0e-7 };
+        let width = if width.is_finite() { width.clamp(0.02, 0.98) } else { 0.5 };
         let (per, rise, start) = (1.0 / dt, 2.0 / width, self.phase);
         let at = |i: usize| frac(start + i as f32 * dt);
         if saw {
@@ -320,7 +321,7 @@ pub fn ladder_g(hz: f32, rate: f32) -> f32 {
 /// 2 to the `x`, within 3e-7 of it (under 0.0005 cents of a pitch): for what each chunk works out, cheaper than
 /// `libm`'s.
 pub fn exp2(x: f32) -> f32 {
-    let x = x.clamp(-126.0, 126.0);
+    let x = if x.is_nan() { 0.0 } else { x.clamp(-126.0, 126.0) };
     // Rounds to the nearest whole number, which a cast does from above zero.
     let n = (x + 128.5) as i32 - 128;
     let f = x - n as f32;
@@ -355,6 +356,7 @@ pub struct Biquad {
 
 impl Biquad {
     pub fn low_shelf(hz: f32, db: f32, rate: f32) -> Biquad {
+        let db = if db.is_finite() { db.clamp(-24.0, 24.0) } else { 0.0 };
         let a = libm::powf(10.0, db / 40.0);
         let w = TAU * (hz / rate).min(0.49);
         let (sin, cos) = (libm::sinf(w), libm::cosf(w));
@@ -367,6 +369,7 @@ impl Biquad {
     }
 
     pub fn peak(hz: f32, q: f32, db: f32, rate: f32) -> Biquad {
+        let db = if db.is_finite() { db.clamp(-24.0, 24.0) } else { 0.0 };
         let a = libm::powf(10.0, db / 40.0);
         let w = TAU * (hz / rate).min(0.49);
         let (sin, cos) = (libm::sinf(w), libm::cosf(w));
@@ -730,5 +733,12 @@ mod tests {
         let c = LadderCoefs::new(ladder_g(1000.0, 48_000.0), 3.5);
         assert!(l.run(f32::NAN, &c).is_finite());
         assert!(l.run(f32::INFINITY, &c).is_finite());
+        assert!(exp2(f32::NAN).is_finite());
+        assert!(exp2(f32::INFINITY).is_finite());
+        assert!(exp2(f32::NEG_INFINITY).is_finite());
+        let mut osc = Osc { phase: 0.0 };
+        let mut buf = [0.0f32; 16];
+        osc.run(true, f32::NAN, f32::NAN, &mut buf);
+        assert!(buf.iter().all(|x| x.is_finite()) && osc.phase.is_finite());
     }
 }
