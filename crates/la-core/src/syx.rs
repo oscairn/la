@@ -111,7 +111,7 @@ pub fn read(dump: &[u8]) -> Result<Vec<Imported>, Error> {
         }
         let address = (usize::from(m[5]) << 14) | (usize::from(m[6]) << 7) | usize::from(m[7]);
         let body = &m[5..];
-        if body.iter().map(|&b| u32::from(b)).sum::<u32>() & 0x7f != 0 {
+        if body.iter().fold(0u32, |a, &b| a.wrapping_add(u32::from(b))) & 0x7f != 0 {
             return Err(Error::Checksum(address));
         }
         for (i, &b) in m[8..m.len() - 1].iter().enumerate() {

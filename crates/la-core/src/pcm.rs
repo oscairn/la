@@ -39,8 +39,8 @@ pub struct Region {
 #[derive(Clone, Debug, PartialEq)]
 pub struct Wave {
     pub name: String,
-    pub first: u16,
-    pub count: u16,
+    pub first: u32,
+    pub count: u32,
 }
 
 /// The waves PCM partials choose by number.
@@ -61,7 +61,9 @@ impl Bank {
     /// nearest.
     pub fn select(&self, wave: usize, key: u8, vel: u8) -> Option<&Region> {
         let w = self.waves.get(wave % self.waves.len().max(1))?;
-        let regions = self.regions.get(usize::from(w.first)..usize::from(w.first) + usize::from(w.count))?;
+        let start = w.first as usize;
+        let end = start.checked_add(w.count as usize)?;
+        let regions = self.regions.get(start..end)?;
         let dist = |lo: u8, hi: u8, x: u8| if x < lo { lo - x } else { x.saturating_sub(hi) };
         regions.iter().min_by_key(|r| (dist(r.key_lo, r.key_hi, key), dist(r.vel_lo, r.vel_hi, vel)))
     }
@@ -252,7 +254,7 @@ impl Bank {
                 looped: looped.is_some(),
                 sample: bank.samples.len() as u16,
             });
-            bank.waves.push(Wave { name: (*name).into(), first: bank.regions.len() as u16 - 1, count: 1 });
+            bank.waves.push(Wave { name: (*name).into(), first: bank.regions.len() as u32 - 1, count: 1 });
             bank.samples.push(view);
         }
         bank
@@ -369,5 +371,28 @@ mod tests {
             assert!(x[..4800].iter().any(|v| v.abs() > 0.05), "{} sounds", bank.waves[w].name);
             assert_eq!(p.active, bank.regions[w].looped, "{} ends unless it loops", bank.waves[w].name);
         }
+    }
+
+    #[test]
+    fn wave_select_handles_regions_past_u16_max() {
+        let region = Region {
+            key_lo: 0,
+            key_hi: 127,
+            vel_lo: 0,
+            vel_hi: 127,
+            root: 60,
+            tune_cents: 0.0,
+            gain: 1.0,
+            start: 0,
+            end: 0,
+            loop_start: 0,
+            loop_end: 0,
+            looped: false,
+            sample: 0,
+        };
+        let mut bank = Bank { samples: Vec::new(), regions: vec![region; 66_000], waves: Vec::new() };
+        bank.regions[65_600].root = 72;
+        bank.waves.push(Wave { name: "high".into(), first: 65_600, count: 1 });
+        assert_eq!(bank.select(0, 60, 100).unwrap().root, 72);
     }
 }

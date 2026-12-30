@@ -98,7 +98,7 @@ fn render(patch: &Patch, tones: usize) -> Vec<f32> {
     for b in 0..(3 * 48_000 / BLOCK) {
         if b == 2 * 48_000 / BLOCK {
             for i in 0..32 {
-                e.note_off(note(36 + 2 * i));
+                e.note_off(note(36 + 2 * i), |_| {});
             }
         }
         e.render(&mut l, &mut r, |_| {});
