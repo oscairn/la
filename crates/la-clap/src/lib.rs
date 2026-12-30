@@ -64,6 +64,10 @@ impl La {
             *v = params.at(i) as f32;
         }
         engine.set(&self.patch);
+        if let Some(old) = engine.retired() {
+            self.shared.give_back(old);
+            self.host.request_callback();
+        }
         if !engine.is_changing() {
             if let Some(bank) = self.shared.take() {
                 engine.set_bank(bank);
@@ -118,8 +122,8 @@ impl Plugin for La {
         let Some(engine) = self.current(block.params()) else { return };
         match *event {
             Event::NoteOn { note, velocity } => engine.note_on(core_note(note), velocity as f32, |n| end(block, n, 0)),
-            Event::NoteOff { note, .. } => engine.note_off(core_note(note)),
-            Event::Choke(note) => engine.choke(core_note(note)),
+            Event::NoteOff { note, .. } => engine.note_off(core_note(note), |n| end(block, n, 0)),
+            Event::Choke(note) => engine.choke(core_note(note), |n| end(block, n, 0)),
             Event::Midi { data: [status, lsb, msb], .. } if status & 0xf0 == 0xe0 => {
                 let raw = (i32::from(msb & 0x7f) << 7) | i32::from(lsb & 0x7f);
                 engine.pitch_bend((raw - 8192) as f32 / 8192.0);
@@ -130,7 +134,7 @@ impl Plugin for La {
                 match controller {
                     1 => engine.lever(f32::from(value & 0x7f) / 127.0),
                     64 => engine.pedal(value >= 64),
-                    120 => engine.choke(channel),
+                    120 => engine.choke(channel, |n| end(block, n, 0)),
                     121 => {
                         engine.pedal(false);
                         engine.pitch_bend(0.0);
@@ -139,7 +143,7 @@ impl Plugin for La {
                     }
                     123 => {
                         engine.pedal(false);
-                        engine.note_off(channel);
+                        engine.note_off(channel, |n| end(block, n, 0));
                     }
                     _ => {}
                 }

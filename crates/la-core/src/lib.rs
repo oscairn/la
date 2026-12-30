@@ -76,6 +76,8 @@ pub struct Engine {
     old: Option<Box<Bank>>,
     voices: [Voice; VOICES],
     chases: [Option<Chase>; CHASES],
+    /// Notes whose pending chases were cancelled by `set_bank`, reported on the next `render`.
+    ended_chases: [Option<Note>; CHASES],
     lfos: [[Lfo; 3]; 2],
     /// The notes whose keys are held, sounding or not, for the LFOs' "On" sync: they start again at a note when none is.
     keys_down: [Option<Note>; KEYS],
@@ -165,6 +167,7 @@ impl Engine {
             old: None,
             voices: [Voice::FREE; VOICES],
             chases: [None; CHASES],
+            ended_chases: [None; CHASES],
             lfos: [[Lfo::new(11), Lfo::new(12), Lfo::new(13)], [Lfo::new(21), Lfo::new(22), Lfo::new(23)]],
             keys_down: [None; KEYS],
             last_key: [None; 2],
@@ -194,6 +197,7 @@ impl Engine {
     pub fn reset(&mut self) {
         self.voices = [Voice::FREE; VOICES];
         self.chases = [None; CHASES];
+        self.ended_chases = [None; CHASES];
         self.keys_down = [None; KEYS];
         self.last_key = [None; 2];
         (self.bend, self.lever, self.aftertouch, self.pedal) = (0.0, 0.0, 0.0, false);
@@ -225,16 +229,22 @@ impl Engine {
             playing = true;
         }
         if playing {
-            self.chases = [None; CHASES];
+            for c in &mut self.chases {
+                if let Some(ch) = c.take() {
+                    if let Some(slot) = self.ended_chases.iter_mut().find(|s| s.is_none()) {
+                        *slot = Some(ch.note);
+                    }
+                }
+            }
             self.next = Some(bank);
         } else {
             self.old = core::mem::replace(&mut self.installed, bank);
         }
     }
 
-    /// True while a bank waits for the notes sounding to fade.
+    /// True while a bank waits for the notes sounding to fade or its retired bank has not been collected yet.
     pub fn is_changing(&self) -> bool {
-        self.next.is_some()
+        self.next.is_some() || self.old.is_some()
     }
 
     /// A replaced bank the audio thread no longer uses, for the main thread to drop.
@@ -248,7 +258,7 @@ impl Engine {
 
     /// The tones a key plays, and whether each is solo.
     fn tones(&self, key: i16) -> ([Option<bool>; 2], bool) {
-        let split = 36 + self.patch.patch(g::SPLIT_POINT) as i16;
+        let split = 36 + finite_clamp(self.patch.patch(g::SPLIT_POINT), 0.0, 60.0, 24.0) as i16;
         let upper = key >= split;
         let (u, l) = match self.key_mode() {
             0 => (Some(false), None),
@@ -380,7 +390,7 @@ impl Engine {
         }
     }
 
-    pub fn note_off(&mut self, note: Note) {
+    pub fn note_off(&mut self, note: Note, mut ended: impl FnMut(Note)) {
         let rate = self.rate;
         self.key_up(&note);
         for i in 0..VOICES {
@@ -396,22 +406,28 @@ impl Engine {
             }
         }
         // A chase sounds no more once its key is up.
-        for c in &mut self.chases {
-            if c.is_some_and(|c| c.note.matches(&note) && c.count > 1) {
-                *c = None;
+        for i in 0..CHASES {
+            if let Some(ch) = self.chases[i] {
+                if ch.note.matches(&note) && ch.count > 1 {
+                    self.chases[i] = None;
+                    self.report(ch.note, &mut ended);
+                }
             }
         }
     }
 
     /// Ends a note in a few milliseconds.
-    pub fn choke(&mut self, note: Note) {
+    pub fn choke(&mut self, note: Note, mut ended: impl FnMut(Note)) {
         self.key_up(&note);
         for v in self.voices.iter_mut().filter(|v| v.note.matches(&note)) {
             v.fade_out(self.rate);
         }
-        for c in &mut self.chases {
-            if c.is_some_and(|c| c.note.matches(&note)) {
-                *c = None;
+        for i in 0..CHASES {
+            if let Some(ch) = self.chases[i] {
+                if ch.note.matches(&note) {
+                    self.chases[i] = None;
+                    self.report(ch.note, &mut ended);
+                }
             }
         }
     }
@@ -482,6 +498,11 @@ impl Engine {
 
     /// Renders into both sides, replacing what they hold. `ended` is given each note that is over.
     pub fn render(&mut self, left: &mut [f32], right: &mut [f32], mut ended: impl FnMut(Note)) {
+        for i in 0..CHASES {
+            if let Some(note) = self.ended_chases[i].take() {
+                self.report(note, &mut ended);
+            }
+        }
         let rate = self.rate;
         self.limit(self.polyphony());
         // A voice's two partials can each reach full scale: 12 dB of room keeps a chord of eight below it.
@@ -640,7 +661,7 @@ mod tests {
             e.note_on(note(60), 0.8, |_| {});
             let (l, _) = play(&mut e, 24_000);
             assert!(rms(&l[..9600]) > 0.0025 && l.iter().all(|x| x.is_finite() && x.abs() < 4.0), "structure {} sounds", s + 1);
-            e.note_off(note(60));
+            e.note_off(note(60), |_| {});
             let mut ends = 0;
             for _ in 0..200 {
                 let (mut l, mut r) = ([0.0; 960], [0.0; 960]);
@@ -658,7 +679,7 @@ mod tests {
         e.set(&p);
         e.note_on(note(60), 0.8, |_| {});
         assert_eq!(e.sounding(), 2);
-        e.note_off(note(60));
+        e.note_off(note(60), |_| {});
         let mut ends = 0;
         for _ in 0..200 {
             let (mut l, mut r) = ([0.0; 960], [0.0; 960]);
@@ -706,15 +727,15 @@ mod tests {
             assert_eq!(phase(&e), running, "mode {mode}: a second key leaves it running");
             play(&mut e, 4800);
             if choke {
-                e.choke(note(60));
+                e.choke(note(60), |_| {});
             } else {
-                e.note_off(note(60));
+                e.note_off(note(60), |_| {});
             }
             let running = phase(&e);
             e.note_on(note(67), 0.8, |_| {});
             assert_eq!(phase(&e), running, "mode {mode}: one key is still down");
-            e.note_off(note(64));
-            e.note_off(note(67));
+            e.note_off(note(64), |_| {});
+            e.note_off(note(67), |_| {});
             e.note_on(note(60), 0.8, |_| {});
             assert_eq!(phase(&e), 0.0, "mode {mode}, polyphony {polyphony}: it starts again");
         }
@@ -826,5 +847,64 @@ mod tests {
         let (mut l, mut r) = ([0.0f32; 64], [0.0f32; 64]);
         e.render(&mut l, &mut r, |_| {});
         assert!(l.iter().chain(r.iter()).all(|x| x.is_finite()));
+    }
+
+    #[test]
+    fn out_of_range_split_point_does_not_overflow() {
+        let mut e = Engine::new(48_000.0);
+        let mut p = Patch::default();
+        p.values[g::KEY_MODE] = 2.0; // Split
+        p.values[g::SPLIT_POINT] = f32::INFINITY;
+        e.set(&p);
+        e.note_on(note(60), 0.8, |_| {});
+        p.values[g::SPLIT_POINT] = 50_000.0;
+        e.set(&p);
+        e.note_on(note(64), 0.8, |_| {});
+    }
+
+    #[test]
+    fn is_changing_remains_true_while_retired_bank_is_uncollected() {
+        let mut e = Engine::new(48_000.0);
+        e.set_bank(Some(Box::new(Bank::default())));
+        e.set_bank(Some(Box::new(Bank::default())));
+        assert!(e.is_changing(), "retired bank has not been collected yet");
+        assert!(e.retired().is_some());
+        assert!(!e.is_changing());
+    }
+
+    #[test]
+    fn choke_emits_note_end_when_only_chase_remains() {
+        let mut e = Engine::new(48_000.0);
+        let mut p = Patch::default();
+        p.values[g::KEY_MODE] = 1.0; // Dual
+        p.values[g::CHASE] = 1.0;
+        p.values[g::CHASE_TIME] = 100.0; // ~1s chase delay
+                                         // Make Upper TVA finish quickly so only the pending Chase remains.
+        let p0 = Section::Partial(params::UPPER, 0).start();
+        let p1 = Section::Partial(params::UPPER, 1).start();
+        for at in [p0, p1] {
+            p.values[at + params::p::TVA_L1] = 100.0;
+            p.values[at + params::p::TVA_L2] = 0.0;
+            p.values[at + params::p::TVA_L3] = 0.0;
+            p.values[at + params::p::TVA_SUSTAIN] = 0.0;
+            p.values[at + params::p::TVA_T1] = 0.0;
+            p.values[at + params::p::TVA_T2] = 0.0;
+            p.values[at + params::p::TVA_T3] = 0.0;
+            p.values[at + params::p::TVA_T4] = 0.0;
+            p.values[at + params::p::TVA_T5] = 0.0;
+        }
+        e.set(&p);
+        let n = Note { id: 42, port: 0, channel: 0, key: 60 };
+        let mut ended = Vec::new();
+        e.note_on(n, 0.8, |x| ended.push(x));
+        e.note_off(n, |x| ended.push(x));
+        // Render 100 ms: Upper voice ends, but Chase (count=1) is still waiting (~900 ms left), so no NOTE_END yet.
+        let (mut l, mut r) = ([0.0f32; 4800], [0.0f32; 4800]);
+        e.render(&mut l, &mut r, |x| ended.push(x));
+        assert_eq!(e.sounding(), 0, "upper voice should have finished");
+        assert!(ended.is_empty(), "chase is still pending, so note must not have ended yet");
+        // Now choke cancels the pending chase: NOTE_END must be emitted immediately.
+        e.choke(n, |x| ended.push(x));
+        assert_eq!(ended, [n]);
     }
 }

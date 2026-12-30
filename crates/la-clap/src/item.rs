@@ -250,7 +250,9 @@ fn load_waves(doc: &Document, dir: &Path, resolver: &dyn SampleResolver) -> Resu
         if count == 0 {
             return Err(format!("wave {:?}: its waveform has no regions", spec.name));
         }
-        bank.waves.push(Wave { name: spec.name.clone(), first: first as u16, count: count as u16 });
+        let first = u32::try_from(first).map_err(|_| "too many regions in the bank".to_owned())?;
+        let count = u32::try_from(count).map_err(|_| "too many regions in the bank".to_owned())?;
+        bank.waves.push(Wave { name: spec.name.clone(), first, count });
     }
     let mut packs: Option<HashMap<[u8; 32], Found>> = None;
     let mut decoder = Decoder::new();

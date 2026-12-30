@@ -283,6 +283,9 @@ unsafe fn given<'a>(p: *const clap_plugin) -> &'a Given {
 }
 
 unsafe extern "C" fn init(p: *const clap_plugin) -> bool {
+    if p.is_null() {
+        return false;
+    }
     // SAFETY: the host passes back our plugin, as in every function below.
     let g = unsafe { given(p) };
     STARTING.set(&g.shared);
@@ -293,6 +296,9 @@ unsafe extern "C" fn init(p: *const clap_plugin) -> bool {
 }
 
 unsafe extern "C" fn destroy(p: *const clap_plugin) {
+    if p.is_null() {
+        return;
+    }
     // SAFETY: made by `give`, destroyed once.
     let g = unsafe { Box::from_raw(p.cast_mut().cast::<Given>()) };
     // SAFETY: as init.
@@ -304,6 +310,9 @@ unsafe extern "C" fn destroy(p: *const clap_plugin) {
 }
 
 unsafe extern "C" fn get_extension(p: *const clap_plugin, id: *const c_char) -> *const c_void {
+    if p.is_null() {
+        return null();
+    }
     // SAFETY: the host's terminated id.
     if !id.is_null() && unsafe { CStr::from_ptr(id) } == sys::ids::OSCAIRN_EXT_ITEM_CHOICE {
         return std::ptr::from_ref(&ITEM_CHOICE).cast();
@@ -334,6 +343,9 @@ unsafe extern "C" fn set_item(
     message: *mut c_char,
     capacity: u32,
 ) -> bool {
+    if p.is_null() {
+        return false;
+    }
     // SAFETY: the host's strings, item and buffer, on the main thread.
     unsafe {
         let g = given(p);
@@ -365,6 +377,9 @@ fn choose(g: &Given, item: Option<&sys::oscairn_item>) -> Result<Choice, String>
 }
 
 unsafe extern "C" fn get_item(p: *const clap_plugin, picker: *const c_char, id: *mut c_char, sha256: *mut c_char) -> bool {
+    if p.is_null() {
+        return false;
+    }
     // SAFETY: the host's strings, and two buffers of 65 bytes, on the main thread.
     unsafe {
         let Some(item) = is(picker, PICKER).then(|| given(p).shared.item()).flatten() else { return false };
