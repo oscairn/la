@@ -9,16 +9,25 @@ export component LaStructure inherits OscairnWidget {
     in property <[string]> texts;
     in property <[int]> steps;
     in property <int> focused: -1;
+    pure function st(px: length, py: length, pw: length, ph: length, l: string, i: int) -> Stop {
+        {
+            x: root.width > 1px ? max(0.0, min(0.999, px / root.width)) : 0.0,
+            y: root.height > 1px ? max(0.0, min(0.999, py / root.height)) : 0.0,
+            w: root.width > 1px ? max(0.001, min(1.0 - max(0.0, min(0.999, px / root.width)), pw / root.width)) : 1.0,
+            h: root.height > 1px ? max(0.001, min(1.0 - max(0.0, min(0.999, py / root.height)), ph / root.height)) : 1.0,
+            label: l, kind: "value", index: i
+        }
+    }
     out property <[Stop]> stops: [
-        { x: 0.01, y: 0.14, w: 0.38, h: 0.28, label: "Upper P1 TVA Level", kind: "value", index: 9 },
-        { x: 0.01, y: 0.50, w: 0.38, h: 0.28, label: "Upper P2 TVA Level", kind: "value", index: 13 },
-        { x: 0.01, y: 0.80, w: 0.38, h: 0.15, label: "Upper Partial Balance", kind: "value", index: 7 },
-        { x: 0.41, y: 0.14, w: 0.38, h: 0.28, label: "Lower P1 TVA Level", kind: "value", index: 21 },
-        { x: 0.41, y: 0.50, w: 0.38, h: 0.28, label: "Lower P2 TVA Level", kind: "value", index: 25 },
-        { x: 0.41, y: 0.80, w: 0.38, h: 0.15, label: "Lower Partial Balance", kind: "value", index: 19 },
-        { x: 0.81, y: 0.06, w: 0.18, h: 0.28, label: "Tone Balance", kind: "value", index: 1 },
-        { x: 0.81, y: 0.36, w: 0.18, h: 0.28, label: "Reverb Balance", kind: "value", index: 3 },
-        { x: 0.81, y: 0.66, w: 0.18, h: 0.28, label: "Total Volume", kind: "value", index: 4 }
+        st(ux + tp, top + thh + tp + 2px, tcw, tph, "Upper P1 TVA Level", 9),
+        st(ux + tp, top + thh + tph + tjh + 3 * tp + 2px, tcw, tph, "Upper P2 TVA Level", 13),
+        st(ux + tp, top + bh - tbh - tp, tcw, tbh, "Upper Partial Balance", 7),
+        st(lx + tp, top + thh + tp + 2px, tcw, tph, "Lower P1 TVA Level", 21),
+        st(lx + tp, top + thh + tph + tjh + 3 * tp + 2px, tcw, tph, "Lower P2 TVA Level", 25),
+        st(lx + tp, top + bh - tbh - tp, tcw, tbh, "Lower Partial Balance", 19),
+        st(ox + tp, top + tp, ocw, mch, "Tone Balance", 1),
+        st(ox + tp, top + tp + mch + tp, ocw, mch, "Reverb Balance", 3),
+        st(ox + tp, top + tp + 2 * (mch + tp), ocw, mch, "Total Volume", 4)
     ];
     callback select(int); callback begin(int); callback set(int, float); callback end(int);
 
@@ -38,6 +47,14 @@ export component LaStructure inherits OscairnWidget {
     property <length> ux: pad;
     property <length> lx: ux + tw + gap;
     property <length> ox: lx + tw + gap;
+    property <length> tp: compact ? 5px : 7px;
+    property <length> thh: compact ? 17px : 21px;
+    property <length> tbh: compact ? 22px : 26px;
+    property <length> tjh: compact ? 15px : 18px;
+    property <length> tph: max(26px, (bh - thh - tbh - tjh - 5 * tp) / 2);
+    property <length> tcw: max(20px, tw - 2 * tp);
+    property <length> ocw: max(20px, ow - 2 * tp);
+    property <length> mch: max(24px, (bh - 4 * tp) / 3);
 
     Rectangle { width: 100%; height: 100%; background: Theme.background; border-radius: Theme.radius; border-width: Theme.hair; border-color: Theme.border.with-alpha(0.6); }
 
@@ -93,8 +110,6 @@ export component LaStructure inherits OscairnWidget {
 
     // Patch Mix, Reverb & Output
     Rectangle {
-        property <length> mp: root.compact ? 5px : 7px;
-        property <length> ch: max(24px, (root.bh - 4 * mp) / 3);
         x: root.ox; y: root.top; width: root.ow; height: root.bh;
         background: Theme.surface; border-radius: 4px; clip: true;
         border-width: (root.focused >= 6 && root.focused <= 8) ? Theme.stroke : Theme.hair;
@@ -103,7 +118,7 @@ export component LaStructure inherits OscairnWidget {
         for m in 3: Rectangle {
             property <int> pi: m == 0 ? 1 : (m == 1 ? 3 : 4);
             property <color> mc: m == 0 ? Theme.accent : (m == 1 ? Theme.operators[3] : Theme.positive);
-            x: mp; y: mp + m * (ch + mp); width: max(20px, root.ow - 2 * mp); height: ch;
+            x: root.tp; y: root.tp + m * (root.mch + root.tp); width: root.ocw; height: root.mch;
             background: Theme.raised; border-radius: 3px; clip: true;
             border-width: root.focused == (6 + m) ? Theme.stroke : Theme.hair;
             border-color: root.focused == (6 + m) ? Theme.focus : mc.with-alpha(0.6);
