@@ -768,8 +768,8 @@ fn overview_page(compact: bool) -> Value {
         elements.extend([
             json!({ "element": "list", "label": "Upper Struct", "parameter": { "id": Section::Tone(0).id(t::STRUCTURE) }, "place": { "x": 0, "y": 5, "w": 3, "h": 1 } }),
             json!({ "element": "list", "label": "Lower Struct", "parameter": { "id": Section::Tone(1).id(t::STRUCTURE) }, "place": { "x": 3, "y": 5, "w": 3, "h": 1 } }),
-            json!({ "element": "knob", "label": "Tone Bal", "parameter": { "id": Section::Patch.id(g::TONE_BALANCE) }, "place": { "x": 6, "y": 5, "w": 3, "h": 1 } }),
-            json!({ "element": "knob", "label": "Reverb Bal", "parameter": { "id": Section::Patch.id(g::REVERB_BALANCE) }, "place": { "x": 9, "y": 5, "w": 3, "h": 1 } }),
+            json!({ "element": "slider", "label": "Tone Bal", "parameter": { "id": Section::Patch.id(g::TONE_BALANCE) }, "place": { "x": 6, "y": 5, "w": 3, "h": 1 } }),
+            json!({ "element": "slider", "label": "Reverb Bal", "parameter": { "id": Section::Patch.id(g::REVERB_BALANCE) }, "place": { "x": 9, "y": 5, "w": 3, "h": 1 } }),
         ]);
     } else {
         elements.extend([
@@ -780,28 +780,69 @@ fn overview_page(compact: bool) -> Value {
             json!({ "element": "knob", "label": "Upper P2 Cutoff", "parameter": { "id": Section::Partial(0, 1).id(p::CUTOFF) }, "place": { "x": 8, "y": 6, "w": 2, "h": 2 } }),
             json!({ "element": "knob", "label": "Tone Balance", "parameter": { "id": Section::Patch.id(g::TONE_BALANCE) }, "place": { "x": 10, "y": 6, "w": 2, "h": 2 } }),
             json!({ "element": "knob", "label": "Reverb Balance", "parameter": { "id": Section::Patch.id(g::REVERB_BALANCE) }, "place": { "x": 12, "y": 6, "w": 2, "h": 2 } }),
-            json!({ "element": "knob", "label": "Total Volume", "parameter": { "id": Section::Patch.id(g::TOTAL_VOLUME) }, "place": { "x": 14, "y": 6, "w": 2, "h": 2 } }),
+            json!({ "element": "knob", "label": "Patch Volume", "parameter": { "id": Section::Patch.id(g::TOTAL_VOLUME) }, "place": { "x": 14, "y": 6, "w": 2, "h": 2 } }),
         ]);
     }
     json!({ "id": "overview", "title": "Overview", "elements": elements })
 }
 
 /// The pages of a section, its values split by block: each page's title, id and the values' places in its table.
-fn pages(section: Section, id: &str, compact: bool) -> Vec<(&'static str, String, std::ops::Range<usize>)> {
-    let parts: Vec<(&str, std::ops::Range<usize>)> = match (section, compact) {
-        (Section::Patch, false) => vec![("Patch", 0..g::DIGITAL + 1)],
-        (Section::Patch, true) => vec![("Main", 0..g::REVERB_TYPE), ("FX & Out", g::REVERB_TYPE..g::DIGITAL + 1)],
-        (Section::Tone(_), false) => vec![("Pitch & LFO", 0..t::LOW_FREQ), ("EQ, Chorus & Mix", t::LOW_FREQ..t::PARTIAL_BALANCE + 1)],
-        (Section::Tone(_), true) => {
-            vec![("Pitch", 0..t::LFO1_WAVE), ("LFO 1-3", t::LFO1_WAVE..t::LOW_FREQ), ("EQ & Chorus", t::LOW_FREQ..t::PARTIAL_BALANCE + 1)]
+fn pages(section: Section, id: &str, compact: bool) -> Vec<(&'static str, String, Vec<usize>)> {
+    let parts: Vec<(&str, Vec<usize>)> = match (section, compact) {
+        (Section::Patch, false) => vec![("Patch", (0..g::DIGITAL + 1).collect())],
+        (Section::Patch, true) => vec![
+            (
+                "Main",
+                vec![
+                    g::KEY_MODE,
+                    g::SPLIT_POINT,
+                    g::PORTAMENTO,
+                    g::PORTAMENTO_MODE,
+                    g::PORTAMENTO_TIME,
+                    g::HOLD_MODE,
+                    g::UPPER_KEY_SHIFT,
+                    g::LOWER_KEY_SHIFT,
+                    g::UPPER_FINE_TUNE,
+                    g::LOWER_FINE_TUNE,
+                    g::BENDER_RANGE,
+                    g::AFTERTOUCH_BEND,
+                ],
+            ),
+            (
+                "FX & Out",
+                vec![
+                    g::REVERB_TYPE,
+                    g::REVERB_BALANCE,
+                    g::TOTAL_VOLUME,
+                    g::TONE_BALANCE,
+                    g::CHASE,
+                    g::CHASE_MODE,
+                    g::CHASE_LEVEL,
+                    g::CHASE_TIME,
+                    g::LEVEL,
+                    g::POLYPHONY,
+                    g::DIGITAL,
+                ],
+            ),
+        ],
+        (Section::Tone(_), false) => vec![("Pitch & LFO", (0..t::LOW_FREQ).collect()), ("EQ, Chorus & Mix", (t::LOW_FREQ..t::PARTIAL_BALANCE + 1).collect())],
+        (Section::Tone(_), true) => vec![
+            ("Pitch", (0..t::LFO1_WAVE).collect()),
+            ("LFO 1-3", (t::LFO1_WAVE..t::LOW_FREQ).collect()),
+            ("EQ & Chorus", (t::LOW_FREQ..t::PARTIAL_BALANCE + 1).collect()),
+        ],
+        (Section::Partial(..), _) => {
+            vec![("WG", (0..p::CUTOFF).collect()), ("TVF", (p::CUTOFF..p::LEVEL).collect()), ("TVA", (p::LEVEL..p::TVA_AFTERTOUCH + 1).collect())]
         }
-        (Section::Partial(..), _) => vec![("WG", 0..p::CUTOFF), ("TVF", p::CUTOFF..p::LEVEL), ("TVA", p::LEVEL..p::TVA_AFTERTOUCH + 1)],
     };
-    parts.into_iter().map(|(title, range)| (title, format!("{id}-{}", title.split(' ').next().unwrap().to_lowercase()), range)).collect()
+    parts
+        .into_iter()
+        .map(|(title, indices)| (title, format!("{id}-{}", title.split(' ').next().unwrap().trim_end_matches(',').to_lowercase()), indices))
+        .collect()
 }
 
 /// A page of a section's values: full uses 2x2 cells on 16x8; compact uses 3x1 cells on 12x6 (4 per row) for 800x480.
-fn page(section: Section, title: &str, id: &str, range: std::ops::Range<usize>, compact: bool, with_picker: bool) -> Value {
+fn page(section: Section, title: &str, id: &str, indices: Vec<usize>, compact: bool, with_picker: bool) -> Value {
     let mut elements = Vec::new();
     if with_picker {
         let place = if compact { json!({ "x": 0, "y": 0, "w": 6, "h": 1 }) } else { json!({ "x": 0, "y": 0, "w": 4, "h": 2 }) };
@@ -810,17 +851,28 @@ fn page(section: Section, title: &str, id: &str, range: std::ops::Range<usize>, 
     }
     let mut cell = elements.len() * 2;
     let (per_row, cw, ch, max_cells) = if compact { (4, 3, 1, 24) } else { (8, 2, 2, 32) };
-    for i in range {
+    for i in indices {
         let spec = section.table()[i];
-        let kind = if spec.labels.is_empty() {
-            "knob"
+        let kind = if (section == Section::Patch && i == g::POLYPHONY) || (matches!(section, Section::Partial(..)) && i == p::PCM_WAVE) {
+            "stepper"
+        } else if spec.labels.is_empty() {
+            if compact {
+                "slider"
+            } else {
+                "knob"
+            }
         } else if spec.labels == ["Off", "On"] {
             "switch"
         } else {
             "list"
         };
+        let label = match (section, i) {
+            (Section::Patch, g::TOTAL_VOLUME) => "Patch Volume",
+            (Section::Patch, g::LEVEL) => "Output Level",
+            _ => spec.name,
+        };
         let place = json!({ "x": cw * (cell % per_row), "y": ch * (cell / per_row), "w": cw, "h": ch });
-        let mut el = json!({ "element": kind, "label": spec.name, "parameter": { "id": section.id(i) }, "place": place });
+        let mut el = json!({ "element": kind, "label": label, "parameter": { "id": section.id(i) }, "place": place });
         if section == Section::Patch {
             if matches!(i, g::CHASE_MODE | g::CHASE_LEVEL | g::CHASE_TIME) {
                 el["visible"] = json!({ "parameter": { "id": Section::Patch.id(g::CHASE) }, "value": 1 });
@@ -842,7 +894,7 @@ fn build_layout(compact: bool) -> String {
             pages(Section::Patch, "patch", true).into_iter().enumerate().map(|(idx, (t, pid, r))| page(Section::Patch, t, &pid, r, true, idx == 0)).collect();
         json!({ "id": "patch", "title": "Patch", "pages": leaves })
     } else {
-        page(Section::Patch, "Patch", "patch", 0..g::DIGITAL + 1, false, true)
+        page(Section::Patch, "Patch", "patch", (0..g::DIGITAL + 1).collect(), false, true)
     };
     let mut top = vec![overview_page(compact), patch_page];
     for (tone, name) in [(0, "Upper"), (1, "Lower")] {

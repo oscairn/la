@@ -205,7 +205,7 @@
         },
         {
           "element": "knob",
-          "label": "Total Volume",
+          "label": "Patch Volume",
           "parameter": {
             "id": 14
           },
@@ -419,7 +419,7 @@
         },
         {
           "element": "knob",
-          "label": "Total Volume",
+          "label": "Patch Volume",
           "parameter": {
             "id": 14
           },
@@ -528,7 +528,7 @@
         },
         {
           "element": "knob",
-          "label": "Level",
+          "label": "Output Level",
           "parameter": {
             "id": 21
           },
@@ -540,7 +540,7 @@
           }
         },
         {
-          "element": "knob",
+          "element": "stepper",
           "label": "Polyphony",
           "parameter": {
             "id": 22
@@ -1078,7 +1078,7 @@
                   }
                 }
               ],
-              "id": "upper-common-eq,",
+              "id": "upper-common-eq",
               "title": "EQ, Chorus & Mix"
             }
           ],
@@ -1181,7 +1181,7 @@
                   }
                 },
                 {
-                  "element": "knob",
+                  "element": "stepper",
                   "label": "WG PCM Wave",
                   "parameter": {
                     "id": 308
@@ -1907,7 +1907,7 @@
                   }
                 },
                 {
-                  "element": "knob",
+                  "element": "stepper",
                   "label": "WG PCM Wave",
                   "parameter": {
                     "id": 408
@@ -3048,7 +3048,7 @@
                   }
                 }
               ],
-              "id": "lower-common-eq,",
+              "id": "lower-common-eq",
               "title": "EQ, Chorus & Mix"
             }
           ],
@@ -3151,7 +3151,7 @@
                   }
                 },
                 {
-                  "element": "knob",
+                  "element": "stepper",
                   "label": "WG PCM Wave",
                   "parameter": {
                     "id": 508
@@ -3877,7 +3877,7 @@
                   }
                 },
                 {
-                  "element": "knob",
+                  "element": "stepper",
                   "label": "WG PCM Wave",
                   "parameter": {
                     "id": 608

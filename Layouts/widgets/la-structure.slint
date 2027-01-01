@@ -27,7 +27,7 @@ export component LaStructure inherits OscairnWidget {
         st(lx + tp, top + bh - tbh - tp, tcw, tbh, "Lower Partial Balance", 19),
         st(ox + tp, top + tp, ocw, mch, "Tone Balance", 1),
         st(ox + tp, top + tp + mch + tp, ocw, mch, "Reverb Balance", 3),
-        st(ox + tp, top + tp + 2 * (mch + tp), ocw, mch, "Total Volume", 4)
+        st(ox + tp, top + tp + 2 * (mch + tp), ocw, mch, "Patch Volume", 4)
     ];
     callback select(int); callback begin(int); callback set(int, float); callback end(int);
 
@@ -47,14 +47,14 @@ export component LaStructure inherits OscairnWidget {
     property <length> ux: pad;
     property <length> lx: ux + tw + gap;
     property <length> ox: lx + tw + gap;
-    property <length> tp: compact ? 5px : 7px;
-    property <length> thh: compact ? 17px : 21px;
-    property <length> tbh: compact ? 22px : 26px;
-    property <length> tjh: compact ? 15px : 18px;
-    property <length> tph: max(26px, (bh - thh - tbh - tjh - 5 * tp) / 2);
+    property <length> tp: min(compact ? 5px : 7px, max(2px, bh * 0.035));
+    property <length> thh: min(compact ? 17px : 21px, max(12px, bh * 0.14));
+    property <length> tbh: min(compact ? 22px : 26px, max(14px, bh * 0.18));
+    property <length> tjh: min(compact ? 15px : 18px, max(10px, bh * 0.12));
+    property <length> tph: max(12px, (bh - thh - tbh - tjh - 5 * tp - 2px) / 2);
     property <length> tcw: max(20px, tw - 2 * tp);
     property <length> ocw: max(20px, ow - 2 * tp);
-    property <length> mch: max(24px, (bh - 4 * tp) / 3);
+    property <length> mch: max(18px, (bh - 4 * tp) / 3);
 
     Rectangle { width: 100%; height: 100%; background: Theme.background; border-radius: Theme.radius; border-width: Theme.hair; border-color: Theme.border.with-alpha(0.6); }
 
@@ -85,9 +85,9 @@ export component LaStructure inherits OscairnWidget {
         accent: Theme.accent; col-p1: Theme.accent; col-p2: Theme.operators[1];
         compact: root.compact; tight: root.tight; f0: root.f0; f1: root.f1;
         focused: root.focused; stop-base: 0;
-        drag-p1-hit => { root.select(0); root.begin(9); } drag-p1-move(v) => { root.set(9, v); } drag-p1-done => { root.end(9); }
-        drag-p2-hit => { root.select(1); root.begin(13); } drag-p2-move(v) => { root.set(13, v); } drag-p2-done => { root.end(13); }
-        drag-bal-hit => { root.select(2); root.begin(7); } drag-bal-move(v) => { root.set(7, v); } drag-bal-done => { root.end(7); }
+        drag-p1-hit => { root.begin(9); } drag-p1-move(v) => { root.set(9, v); } drag-p1-done => { root.end(9); }
+        drag-p2-hit => { root.begin(13); } drag-p2-move(v) => { root.set(13, v); } drag-p2-done => { root.end(13); }
+        drag-bal-hit => { root.begin(7); } drag-bal-move(v) => { root.set(7, v); } drag-bal-done => { root.end(7); }
     }
 
     // Lower Tone (Partials 3 & 4)
@@ -103,9 +103,9 @@ export component LaStructure inherits OscairnWidget {
         accent: Theme.positive; col-p1: Theme.positive; col-p2: Theme.operators[2];
         compact: root.compact; tight: root.tight; f0: root.f0; f1: root.f1;
         focused: root.focused; stop-base: 3;
-        drag-p1-hit => { root.select(3); root.begin(21); } drag-p1-move(v) => { root.set(21, v); } drag-p1-done => { root.end(21); }
-        drag-p2-hit => { root.select(4); root.begin(25); } drag-p2-move(v) => { root.set(25, v); } drag-p2-done => { root.end(25); }
-        drag-bal-hit => { root.select(5); root.begin(19); } drag-bal-move(v) => { root.set(19, v); } drag-bal-done => { root.end(19); }
+        drag-p1-hit => { root.begin(21); } drag-p1-move(v) => { root.set(21, v); } drag-p1-done => { root.end(21); }
+        drag-p2-hit => { root.begin(25); } drag-p2-move(v) => { root.set(25, v); } drag-p2-done => { root.end(25); }
+        drag-bal-hit => { root.begin(19); } drag-bal-move(v) => { root.set(19, v); } drag-bal-done => { root.end(19); }
     }
 
     // Patch Mix, Reverb & Output
@@ -126,7 +126,7 @@ export component LaStructure inherits OscairnWidget {
             Text { x: 4px; y: 4px; width: parent.width - 8px; height: root.f0 + 3px; text: m == 0 ? "U / L BAL" : (m == 1 ? "REVERB" : "VOLUME"); color: mc; font-size: root.f0; font-weight: 700; vertical-alignment: center; }
             Text { x: 4px; y: root.f0 + 9px; width: parent.width - 8px; height: root.f1 + 3px; text: root.texts[pi]; color: Theme.ink; font-size: root.f0; font-weight: 700; vertical-alignment: center; }
             Bar { x: 4px; y: parent.height - 8px; width: max(10px, parent.width - 8px); height: 4px; val: root.values[pi]; fill: mc; track: Theme.background; }
-            Drag { val: root.values[pi]; hit => { root.select(6 + m); root.begin(pi); } moved-to(v) => { root.set(pi, v); } done => { root.end(pi); } }
+            Drag { val: root.values[pi]; hit => { root.begin(pi); } moved-to(v) => { root.set(pi, v); } done => { root.end(pi); } }
         }
     }
 }
