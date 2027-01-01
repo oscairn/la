@@ -5,7 +5,7 @@ version = 4
 [[package]]
 name = "clap-sys"
 version = "0.5.0"
-source = "git+https://github.com/oscairn/oscairn?rev=f04b9455f49206656079f952cb52c6675ab9a90a#f04b9455f49206656079f952cb52c6675ab9a90a"
+source = "git+https://github.com/oscairn/oscairn?rev=489b89d7946e503361d3499258d3b9bee93950cb#489b89d7946e503361d3499258d3b9bee93950cb"
 
 [[package]]
 name = "itoa"
@@ -28,7 +28,7 @@ checksum = "4566d79b1fa17cb1520b5ec00f8d8865b2121b8e2e27a6ebbac504f45d86eb36"
 [[package]]
 name = "oscairn-clap-sys"
 version = "0.1.0"
-source = "git+https://github.com/oscairn/oscairn?rev=f04b9455f49206656079f952cb52c6675ab9a90a#f04b9455f49206656079f952cb52c6675ab9a90a"
+source = "git+https://github.com/oscairn/oscairn?rev=489b89d7946e503361d3499258d3b9bee93950cb#489b89d7946e503361d3499258d3b9bee93950cb"
 dependencies = [
  "clap-sys",
 ]
@@ -58,12 +58,12 @@ dependencies = [
 [[package]]
 name = "oscairn-layout"
 version = "0.1.0"
-source = "git+https://github.com/oscairn/oscairn?rev=ac2c4a1be0791c0f791375b712e9bdee87d19014#ac2c4a1be0791c0f791375b712e9bdee87d19014"
+source = "git+https://github.com/oscairn/oscairn?rev=3fd415448fa81115f783d18ddbf3e24acdef5645#3fd415448fa81115f783d18ddbf3e24acdef5645"
 
 [[package]]
 name = "oscairn-plugin"
 version = "0.1.0"
-source = "git+https://github.com/oscairn/oscairn?rev=f04b9455f49206656079f952cb52c6675ab9a90a#f04b9455f49206656079f952cb52c6675ab9a90a"
+source = "git+https://github.com/oscairn/oscairn?rev=489b89d7946e503361d3499258d3b9bee93950cb#489b89d7946e503361d3499258d3b9bee93950cb"
 dependencies = [
  "clap-sys",
  "oscairn-clap-sys",
@@ -72,7 +72,7 @@ dependencies = [
 [[package]]
 name = "oscairn-sample-io"
 version = "0.1.0"
-source = "git+https://github.com/oscairn/sampler?rev=548cc41d525bbe0143b8d63dc7aa4f93712b9f11#548cc41d525bbe0143b8d63dc7aa4f93712b9f11"
+source = "git+https://github.com/oscairn/sampler?rev=ad24259de8f1d883c80c8b69f360c79f2be5aabe#ad24259de8f1d883c80c8b69f360c79f2be5aabe"
 dependencies = [
  "oscairn-sample-voice",
  "samplepack",
@@ -81,7 +81,7 @@ dependencies = [
 [[package]]
 name = "oscairn-sample-playback"
 version = "0.1.0"
-source = "git+https://github.com/oscairn/sampler?rev=548cc41d525bbe0143b8d63dc7aa4f93712b9f11#548cc41d525bbe0143b8d63dc7aa4f93712b9f11"
+source = "git+https://github.com/oscairn/sampler?rev=ad24259de8f1d883c80c8b69f360c79f2be5aabe#ad24259de8f1d883c80c8b69f360c79f2be5aabe"
 dependencies = [
  "libm",
 ]
@@ -89,7 +89,7 @@ dependencies = [
 [[package]]
 name = "oscairn-sample-voice"
 version = "0.1.0"
-source = "git+https://github.com/oscairn/sampler?rev=548cc41d525bbe0143b8d63dc7aa4f93712b9f11#548cc41d525bbe0143b8d63dc7aa4f93712b9f11"
+source = "git+https://github.com/oscairn/sampler?rev=ad24259de8f1d883c80c8b69f360c79f2be5aabe#ad24259de8f1d883c80c8b69f360c79f2be5aabe"
 dependencies = [
  "oscairn-sample-playback",
 ]
@@ -115,7 +115,7 @@ dependencies = [
 [[package]]
 name = "samplepack"
 version = "0.1.0"
-source = "git+https://github.com/oscairn/sampler?rev=548cc41d525bbe0143b8d63dc7aa4f93712b9f11#548cc41d525bbe0143b8d63dc7aa4f93712b9f11"
+source = "git+https://github.com/oscairn/sampler?rev=ad24259de8f1d883c80c8b69f360c79f2be5aabe#ad24259de8f1d883c80c8b69f360c79f2be5aabe"
 
 [[package]]
 name = "serde"
